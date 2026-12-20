@@ -39,7 +39,7 @@ Then visit `http://localhost:8080/`.
 
 ## Light & Dark Theme System
 
-- **OS Detection & Persistence**: When no explicit choice exists in `localStorage` (`repatho-site-theme`), the site follows `prefers-color-scheme`. Selecting the header Sun/Moon button persists `'light'` or `'dark'` in `localStorage`, updates `<meta name="theme-color">`, syncs across open tabs via `storage` events, and announces theme transitions cleanly.
+- **Dark Mode Default & Persistence**: Dark Mode is applied by default on the first visit (including when no preference is stored in `localStorage` or browser settings). Selecting the header Sun/Moon button persists `'light'` or `'dark'` in `localStorage` (`repatho-site-theme`), updates `<meta name="theme-color">`, syncs across open tabs via `storage` events, and announces theme transitions cleanly.
 - **No Initial Flash**: A small inline `<script>` in `<head>` applies `data-theme` before first paint, while `html.theme-ready` enables smooth transitions post-mount.
 
 ## Updating the Privacy Policy

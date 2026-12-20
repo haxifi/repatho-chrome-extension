@@ -1,29 +1,25 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Repatho – Take control of your URL redirects</title>
   <meta name="description" content="Repatho is a lightweight Chrome extension designed to help you manage URL redirects, organize rules hierarchically, and control how websites navigate.">
-  <meta name="theme-color" content="#0067C0">
+  <meta name="theme-color" content="#111419">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none'%3E%3Crect width='128' height='128' rx='28' fill='%230067C0'/%3E%3Cline x1='28' y1='40' x2='50' y2='40' stroke='%23FFFFFF' stroke-opacity='0.34' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='78' y1='88' x2='100' y2='88' stroke='%23FFFFFF' stroke-opacity='0.34' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M 41 88 C 64 88, 64 40, 87 40' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='88' r='10' fill='%230067C0' stroke='%23FFFFFF' stroke-width='8.5'/%3E%3Ccircle cx='93' cy='40' r='13' fill='%23FFFFFF'/%3E%3Ccircle cx='93' cy='40' r='6.5' fill='%2338BDF8'/%3E%3C/svg%3E">
   <script>
     (function () {
       var KEY = 'repatho-site-theme';
-      var theme = null;
+      var theme = 'dark';
       try {
         var stored = localStorage.getItem(KEY);
         if (stored === 'dark' || stored === 'light') {
           theme = stored;
+        } else if (stored !== null) {
+          localStorage.removeItem(KEY);
         }
       } catch (e) {
-        // Ignore storage restrictions
-      }
-      if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        theme = 'dark';
-      }
-      if (!theme) {
-        theme = 'light';
+        // Ignore storage restrictions and keep Dark Mode default
       }
       document.documentElement.setAttribute('data-theme', theme);
       document.documentElement.style.colorScheme = theme;
@@ -60,16 +56,72 @@
           <li><a href="#privacy" class="nav-link">Privacy</a></li>
           <li><a href="#support" class="nav-link">Support</a></li>
         </ul>
+
+        <div class="nav-drawer-footer">
+          <a
+            href="https://github.com/haxifi/repatho-chrome-extension"
+            class="btn btn-github btn-sm"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Explore Repatho repository on GitHub (opens in a new tab)"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a
+            href="https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86"
+            class="btn btn-paypal btn-sm"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Donate with PayPal (opens external PayPal page in a new tab)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path class="paypal-mark-dark" d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106z"></path>
+              <path class="paypal-mark-light" d="M21.222 6.917a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"></path>
+            </svg>
+            <span>Donate via PayPal</span>
+          </a>
+        </div>
       </nav>
 
       <div class="header-actions">
+        <a
+          href="https://github.com/haxifi/repatho-chrome-extension"
+          class="header-icon-btn"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Explore Repatho repository on GitHub (opens in a new tab)"
+          data-tooltip="View on GitHub"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+          </svg>
+        </a>
+
+        <a
+          href="https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86"
+          class="btn btn-header-donate"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Donate with PayPal (opens secure PayPal donation page)"
+          aria-label="Donate with PayPal (opens external PayPal page in a new tab)"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="paypal-mark-dark" d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106z"></path>
+            <path class="paypal-mark-light" d="M21.222 6.917a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"></path>
+          </svg>
+          <span>Donate</span>
+        </a>
+
         <button
           id="themeToggleBtn"
           class="theme-toggle-btn"
           type="button"
-          aria-label="Switch to Dark Mode"
-          aria-pressed="false"
-          data-tooltip="Switch to Dark Mode"
+          aria-label="Switch to Light Mode"
+          aria-pressed="true"
+          data-tooltip="Switch to Light Mode"
         >
           <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
@@ -440,6 +492,18 @@
         <a href="#features">Features</a>
         <a href="#showcase">Screenshots</a>
         <a href="privacy.html">Privacy Policy</a>
+        <a
+          href="https://github.com/haxifi/repatho-chrome-extension"
+          class="footer-github-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Explore Repatho repository on GitHub (opens in a new tab)"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+          </svg>
+          <span>GitHub</span>
+        </a>
         <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>
       </nav>
     </div>
@@ -460,6 +524,7 @@
   <script>
     (function () {
       var KEY = 'repatho-site-theme';
+      var DEFAULT_THEME = 'dark';
       var root = document.documentElement;
       var header = document.getElementById('siteHeader');
       var toggleBtn = document.getElementById('themeToggleBtn');
@@ -467,12 +532,17 @@
       var themeMeta = document.querySelector('meta[name="theme-color"]');
       var mobileBtn = document.getElementById('mobileNavBtn');
       var primaryNav = document.getElementById('primaryNav');
-      var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
       function getSavedTheme() {
         try {
           var v = localStorage.getItem(KEY);
-          return v === 'dark' || v === 'light' ? v : null;
+          if (v === 'dark' || v === 'light') {
+            return v;
+          }
+          if (v !== null) {
+            localStorage.removeItem(KEY);
+          }
+          return null;
         } catch (e) {
           return null;
         }
@@ -487,9 +557,10 @@
       }
 
       function applyTheme(next, announce) {
-        var isDark = next === 'dark';
-        root.setAttribute('data-theme', next);
-        root.style.colorScheme = next;
+        var normalized = next === 'light' ? 'light' : 'dark';
+        var isDark = normalized === 'dark';
+        root.setAttribute('data-theme', normalized);
+        root.style.colorScheme = normalized;
         if (themeMeta) {
           themeMeta.setAttribute('content', isDark ? '#111419' : '#0067C0');
         }
@@ -504,7 +575,7 @@
         }
       }
 
-      var current = getSavedTheme() || (darkQuery && darkQuery.matches ? 'dark' : 'light');
+      var current = getSavedTheme() || DEFAULT_THEME;
       applyTheme(current, false);
 
       if (window.requestAnimationFrame) {
@@ -529,18 +600,10 @@
         if (e.key === null || e.key === KEY) {
           var resolved = (e.newValue === 'dark' || e.newValue === 'light')
             ? e.newValue
-            : (darkQuery && darkQuery.matches ? 'dark' : 'light');
+            : DEFAULT_THEME;
           applyTheme(resolved, false);
         }
       });
-
-      if (darkQuery && typeof darkQuery.addEventListener === 'function') {
-        darkQuery.addEventListener('change', function (e) {
-          if (!getSavedTheme()) {
-            applyTheme(e.matches ? 'dark' : 'light', false);
-          }
-        });
-      }
 
       function onScroll() {
         if (header) {
@@ -605,6 +668,18 @@
             closeNav(false);
           });
         });
+
+        document.addEventListener('click', function (e) {
+          if (primaryNav.classList.contains('active') && header && !header.contains(e.target)) {
+            closeNav(false);
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 860 && primaryNav.classList.contains('active')) {
+            closeNav(false);
+          }
+        }, { passive: true });
 
         document.addEventListener('keydown', function (e) {
           if (lightbox && lightbox.classList.contains('open')) {
