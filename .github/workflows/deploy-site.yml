@@ -1,0 +1,40 @@
+name: Deploy Repatho Site to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-repatho-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Direct Upload to Cloudflare Pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify static site files
+        run: |
+          test -f site/index.html
+          test -f site/privacy.html
+          test -f site/privacy.md
+          test -f site/styles.css
+          test -f site/resources/screenshots/Screenshot-1.png
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ./site --project-name=repatho --branch=main

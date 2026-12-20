@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# WXT build and generated files
+.wxt/
+.output/
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/

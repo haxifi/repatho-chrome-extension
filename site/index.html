@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repatho – Take control of your URL redirects</title>
+  <meta name="description" content="Repatho is a lightweight Chrome extension designed to help you manage URL redirects, organize rules hierarchically, and control how websites navigate.">
+  <meta name="theme-color" content="#0067C0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none'%3E%3Crect width='128' height='128' rx='28' fill='%230067C0'/%3E%3Cline x1='28' y1='40' x2='50' y2='40' stroke='%23FFFFFF' stroke-opacity='0.34' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='78' y1='88' x2='100' y2='88' stroke='%23FFFFFF' stroke-opacity='0.34' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M 41 88 C 64 88, 64 40, 87 40' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='88' r='10' fill='%230067C0' stroke='%23FFFFFF' stroke-width='8.5'/%3E%3Ccircle cx='93' cy='40' r='13' fill='%23FFFFFF'/%3E%3Ccircle cx='93' cy='40' r='6.5' fill='%2338BDF8'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var KEY = 'repatho-site-theme';
+      var theme = null;
+      try {
+        var stored = localStorage.getItem(KEY);
+        if (stored === 'dark' || stored === 'light') {
+          theme = stored;
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = 'dark';
+      }
+      if (!theme) {
+        theme = 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#111419' : '#0067C0');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#hero" class="brand-link" aria-label="Repatho Home">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+          <rect width="128" height="128" rx="28" fill="#0067C0"></rect>
+          <line x1="28" y1="40" x2="50" y2="40" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="9" stroke-linecap="round"></line>
+          <line x1="78" y1="88" x2="100" y2="88" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="9" stroke-linecap="round"></line>
+          <path d="M 41 88 C 64 88, 64 40, 87 40" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"></path>
+          <circle cx="35" cy="88" r="10" fill="#0067C0" stroke="#FFFFFF" stroke-width="8.5"></circle>
+          <circle cx="93" cy="40" r="13" fill="#FFFFFF"></circle>
+          <circle cx="93" cy="40" r="6.5" fill="#38BDF8"></circle>
+        </svg>
+        <span class="brand-name">Repatho</span>
+      </a>
+
+      <nav id="primaryNav" class="main-nav" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#showcase" class="nav-link">Screenshots</a></li>
+          <li><a href="#privacy" class="nav-link">Privacy</a></li>
+          <li><a href="#support" class="nav-link">Support</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="themeToggleBtn"
+          class="theme-toggle-btn"
+          type="button"
+          aria-label="Switch to Dark Mode"
+          aria-pressed="false"
+          data-tooltip="Switch to Dark Mode"
+        >
+          <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button
+          id="mobileNavBtn"
+          class="mobile-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-controls="primaryNav"
+          aria-expanded="false"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge-pill">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>Chrome Extension · Manifest V3</span>
+          </div>
+          <h1 class="hero-headline">
+            Take control of your <span class="gradient-text">URL redirects.</span>
+          </h1>
+          <p class="hero-subtext">
+            Repatho is a lightweight Chrome extension designed to help you manage URL redirects, organize rules in a clean hierarchy, and route configured origins to custom or local destinations while keeping paths, parameters, and fragments intact.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#features" class="btn btn-primary">Explore Features</a>
+            <a href="#showcase" class="btn btn-secondary">View Screenshots</a>
+            <a href="privacy.html" class="btn btn-secondary">Privacy Policy</a>
+          </div>
+          <div class="hero-facts">
+            <span class="hero-fact">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Chrome Declarative Net Request</span>
+            </span>
+            <span class="hero-fact">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Free for Non-Commercial Use</span>
+            </span>
+            <span class="hero-fact">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Zero Ads or Telemetry</span>
+            </span>
+          </div>
+        </div>
+
+        <figure class="hero-visual-frame">
+          <button
+            type="button"
+            class="hero-screenshot-btn"
+            data-lightbox-src="resources/screenshots/Screenshot-1.png"
+            data-lightbox-caption="Repatho Options Workspace — Rule Hierarchy and Site Rule Editor"
+            aria-label="Enlarge Repatho Options Workspace screenshot"
+          >
+            <img
+              src="resources/screenshots/Screenshot-1.png"
+              alt="Repatho Options Workspace showing Group, Category, and Site redirect hierarchy alongside site rule configuration"
+              width="2028"
+              height="1413"
+              class="hero-screenshot"
+              decoding="async"
+              fetchpriority="high"
+            >
+          </button>
+          <figcaption class="hero-caption">
+            <span>Repatho Options Workspace &amp; Site Rule Editor</span>
+            <span>Click to inspect full resolution</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" class="section section-band">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-eyebrow">Implemented Capabilities</span>
+          <h2 class="section-title">Everything verified inside the extension</h2>
+          <p class="section-subtitle">
+            Built with native Manifest V3 primitives so redirects run reliably inside Chrome with full transparency.
+          </p>
+        </header>
+
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>
+            </div>
+            <h3 class="card-title">Exact Origin &amp; Path Boundaries</h3>
+            <p class="card-text">
+              Matches exact HTTP/HTTPS scheme, hostname, port, and optional segment-boundary path prefixes so <code>/app</code> never matches unrelated paths such as <code>/application</code>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"></rect><rect x="7" y="14" width="14" height="6" rx="2"></rect></svg>
+            </div>
+            <h3 class="card-title">Group → Category → Site Hierarchy</h3>
+            <p class="card-text">
+              Organizes rules into groups, categories, and sites with live sidebar filtering and non-destructive parent enable/disable inheritance.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line></svg>
+            </div>
+            <h3 class="card-title">Selective Query Transformations</h3>
+            <p class="card-text">
+              Replaces configured parameters only when present (<code>replaceOnly</code>), deletes explicit query keys, and preserves paths, hashes, duplicate keys, and auth tickets.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <h3 class="card-title">Loop &amp; Conflict Protection</h3>
+            <p class="card-text">
+              Detects self-redirects, multi-hop cycles, duplicate source rules, and priority-shadowed overlaps cleanly before registering Chrome rules.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </div>
+            <h3 class="card-title">Test URL Simulator &amp; Per-Origin Permissions</h3>
+            <p class="card-text">
+              Previews URL matches and rule priority locally in memory and requests optional host access strictly per configured source domain with one-click revocation.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </div>
+            <h3 class="card-title">JSON Import/Export &amp; Theme Persistence</h3>
+            <p class="card-text">
+              Exports or restores validated schema-v1 JSON backups with corrupted-storage recovery and switches seamlessly between synchronized Dark and Light UI themes.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase" class="section">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-eyebrow">Product Showcase</span>
+          <h2 class="section-title">Actual Repatho interface captures</h2>
+          <p class="section-subtitle">
+            Unmodified screenshots from Repatho showing popup status controls, per-origin host permissions, and JSON configuration portability.
+          </p>
+        </header>
+
+        <div class="showcase-grid">
+          <figure class="showcase-card">
+            <button
+              type="button"
+              class="showcase-stage"
+              data-lightbox-src="resources/screenshots/Screenshot-3.png"
+              data-lightbox-caption="Extension Popup — Global Redirection Toggle & Active Rule Summary"
+              aria-label="Enlarge Extension Popup screenshot"
+            >
+              <img
+                src="resources/screenshots/Screenshot-3.png"
+                alt="Repatho toolbar popup showing Active badge, Global Redirection toggle, active rule count, and Options shortcut"
+                width="511"
+                height="400"
+                decoding="async"
+                class="showcase-img"
+              >
+              <span class="showcase-zoom">Enlarge</span>
+            </button>
+            <figcaption class="showcase-body">
+              <div class="showcase-meta">
+                <span class="showcase-tag">Popup</span>
+                <span>511 &times; 400 px</span>
+              </div>
+              <h3 class="card-title">Quick Popup Controls</h3>
+              <p class="card-text">
+                Pause or resume all redirects globally in one click, check active DNR rules versus enabled sites, and jump straight to Options.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <button
+              type="button"
+              class="showcase-stage"
+              data-lightbox-src="resources/screenshots/Screenshot-4.png"
+              data-lightbox-caption="Granted Host Permissions Manager — Per-Origin Access & Revoke"
+              aria-label="Enlarge Granted Host Permissions modal screenshot"
+            >
+              <img
+                src="resources/screenshots/Screenshot-4.png"
+                alt="Granted Host Permissions modal listing granted origin pattern with matching site usage and Revoke button"
+                width="841"
+                height="282"
+                decoding="async"
+                class="showcase-img"
+              >
+              <span class="showcase-zoom">Enlarge</span>
+            </button>
+            <figcaption class="showcase-body">
+              <div class="showcase-meta">
+                <span class="showcase-tag">Permissions</span>
+                <span>841 &times; 282 px</span>
+              </div>
+              <h3 class="card-title">Least-Privilege Host Access</h3>
+              <p class="card-text">
+                Inspect every source origin currently granted optional host access, see which rules rely on it, and revoke access anytime.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="showcase-card">
+            <button
+              type="button"
+              class="showcase-stage"
+              data-lightbox-src="resources/screenshots/Screenshot-2.png"
+              data-lightbox-caption="Import / Export Configuration Modal — Schema-Validated JSON"
+              aria-label="Enlarge Import and Export Configuration modal screenshot"
+            >
+              <img
+                src="resources/screenshots/Screenshot-2.png"
+                alt="Import and Export Configuration dialog for downloading, copying, validating, and restoring Repatho rules as JSON"
+                width="1000"
+                height="754"
+                decoding="async"
+                class="showcase-img"
+              >
+              <span class="showcase-zoom">Enlarge</span>
+            </button>
+            <figcaption class="showcase-body">
+              <div class="showcase-meta">
+                <span class="showcase-tag">Portability</span>
+                <span>1000 &times; 754 px</span>
+              </div>
+              <h3 class="card-title">Import &amp; Export Backups</h3>
+              <p class="card-text">
+                Download or copy complete rule configurations as JSON and import files safely behind schema validation and overwrite confirmation.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="section section-band">
+      <div class="container">
+        <div class="privacy-banner">
+          <div>
+            <span class="section-eyebrow">Privacy Approach</span>
+            <h2 class="section-title">Local execution with full permission visibility</h2>
+            <p class="section-subtitle">
+              Repatho stores your rule configuration and UI preferences locally in Chrome storage without built-in telemetry or remote tracking SDKs.
+            </p>
+            <ul class="privacy-points">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span><strong>Local browser matching only</strong>: once you grant host access, Chrome <code>declarativeNetRequest</code> matches top-level navigations locally; background scripts never inspect or log browsing history.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span><strong>No telemetry or remote configuration</strong>: Repatho sends zero analytics or automated network requests; optional PayPal links open only when clicked.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span><strong>User control</strong>: inspect or revoke granted permissions and clear local rule data at any time.</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <a href="privacy.html" class="btn btn-primary">Read Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="section">
+      <div class="container">
+        <div class="support-box">
+          <span class="section-eyebrow">Non-Commercial &amp; Voluntary Support</span>
+          <h2 class="section-title">Free for everyone, supported voluntarily</h2>
+          <div class="support-copy">
+            <p>
+              Repatho is a free and independent project, developed and maintained without commercial purposes under the
+              <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" class="inline-link" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial License 1.0.0</a>.
+            </p>
+            <p>
+              All features are available to everyone at no cost. There are no subscriptions, advertisements, premium plans, or paid functionality.
+            </p>
+            <p>
+              If you find Repatho useful, you may optionally support its continued development through a voluntary donation. Donations help cover development, maintenance, and infrastructure costs, but do not unlock features or provide any additional privileges, priority support, or other benefits.
+            </p>
+          </div>
+          <a
+            href="https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86"
+            class="btn btn-paypal"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Donate with PayPal (opens external PayPal page in a new tab)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path class="paypal-mark-dark" d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106z"></path>
+              <path class="paypal-mark-light" d="M21.222 6.917a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"></path>
+            </svg>
+            <span>Donate via PayPal</span>
+          </a>
+          <div class="support-facts">
+            <span>No subscriptions or paywalls</span>
+            <span>&bull;</span>
+            <span>Processed externally by PayPal only if you click</span>
+            <span>&bull;</span>
+            <span>No extra features unlocked</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg width="24" height="24" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+          <rect width="128" height="128" rx="28" fill="#0067C0"></rect>
+          <path d="M 41 88 C 64 88, 64 40, 87 40" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"></path>
+          <circle cx="35" cy="88" r="10" fill="#0067C0" stroke="#FFFFFF" stroke-width="8.5"></circle>
+          <circle cx="93" cy="40" r="13" fill="#FFFFFF"></circle>
+          <circle cx="93" cy="40" r="6.5" fill="#38BDF8"></circle>
+        </svg>
+        <div>
+          <strong>Repatho</strong>
+          <span class="footer-tagline">&mdash; Every URL, your destination. Chrome URL Redirect Extension.</span>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer Navigation">
+        <a href="#features">Features</a>
+        <a href="#showcase">Screenshots</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="imageLightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <span id="lightboxCaption" class="lightbox-caption"></span>
+        <button id="lightboxClose" type="button" class="lightbox-close" aria-label="Close screenshot preview">Close</button>
+      </div>
+      <img id="lightboxImage" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" class="lightbox-img">
+    </div>
+  </div>
+
+  <span id="themeLiveStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
+
+  <script>
+    (function () {
+      var KEY = 'repatho-site-theme';
+      var root = document.documentElement;
+      var header = document.getElementById('siteHeader');
+      var toggleBtn = document.getElementById('themeToggleBtn');
+      var liveStatus = document.getElementById('themeLiveStatus');
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      var mobileBtn = document.getElementById('mobileNavBtn');
+      var primaryNav = document.getElementById('primaryNav');
+      var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function getSavedTheme() {
+        try {
+          var v = localStorage.getItem(KEY);
+          return v === 'dark' || v === 'light' ? v : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveTheme(next) {
+        try {
+          localStorage.setItem(KEY, next);
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function applyTheme(next, announce) {
+        var isDark = next === 'dark';
+        root.setAttribute('data-theme', next);
+        root.style.colorScheme = next;
+        if (themeMeta) {
+          themeMeta.setAttribute('content', isDark ? '#111419' : '#0067C0');
+        }
+        if (toggleBtn) {
+          var label = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+          toggleBtn.setAttribute('aria-pressed', String(isDark));
+          toggleBtn.setAttribute('aria-label', label);
+          toggleBtn.setAttribute('data-tooltip', label);
+        }
+        if (announce && liveStatus) {
+          liveStatus.textContent = isDark ? 'Dark theme enabled.' : 'Light theme enabled.';
+        }
+      }
+
+      var current = getSavedTheme() || (darkQuery && darkQuery.matches ? 'dark' : 'light');
+      applyTheme(current, false);
+
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            root.classList.add('theme-ready');
+          });
+        });
+      } else {
+        root.classList.add('theme-ready');
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          saveTheme(next);
+          applyTheme(next, true);
+        });
+      }
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === null || e.key === KEY) {
+          var resolved = (e.newValue === 'dark' || e.newValue === 'light')
+            ? e.newValue
+            : (darkQuery && darkQuery.matches ? 'dark' : 'light');
+          applyTheme(resolved, false);
+        }
+      });
+
+      if (darkQuery && typeof darkQuery.addEventListener === 'function') {
+        darkQuery.addEventListener('change', function (e) {
+          if (!getSavedTheme()) {
+            applyTheme(e.matches ? 'dark' : 'light', false);
+          }
+        });
+      }
+
+      function onScroll() {
+        if (header) {
+          header.classList.toggle('scrolled', window.scrollY > 12);
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      var lightbox = document.getElementById('imageLightbox');
+      var lightboxImg = document.getElementById('lightboxImage');
+      var lightboxCaption = document.getElementById('lightboxCaption');
+      var lightboxClose = document.getElementById('lightboxClose');
+      var lastLightboxTrigger = null;
+
+      function closeLightbox() {
+        if (!lightbox || !lightbox.classList.contains('open')) return;
+        lightbox.classList.remove('open');
+        if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === 'function') {
+          lastLightboxTrigger.focus();
+        }
+        lastLightboxTrigger = null;
+      }
+
+      if (lightbox && lightboxImg && lightboxCaption && lightboxClose) {
+        document.querySelectorAll('[data-lightbox-src]').forEach(function (trigger) {
+          trigger.addEventListener('click', function () {
+            lastLightboxTrigger = trigger;
+            var imgEl = trigger.querySelector('img');
+            lightboxImg.src = trigger.getAttribute('data-lightbox-src') || '';
+            lightboxImg.alt = imgEl ? imgEl.alt : '';
+            lightboxCaption.textContent = trigger.getAttribute('data-lightbox-caption') || '';
+            lightbox.classList.add('open');
+            lightboxClose.focus();
+          });
+        });
+
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      if (mobileBtn && primaryNav) {
+        function closeNav(restoreFocus) {
+          primaryNav.classList.remove('active');
+          mobileBtn.classList.remove('is-open');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) {
+            mobileBtn.focus();
+          }
+        }
+
+        mobileBtn.addEventListener('click', function () {
+          var open = primaryNav.classList.toggle('active');
+          mobileBtn.classList.toggle('is-open', open);
+          mobileBtn.setAttribute('aria-expanded', String(open));
+        });
+
+        primaryNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            closeNav(false);
+          });
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (lightbox && lightbox.classList.contains('open')) {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closeLightbox();
+              return;
+            }
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              lightboxClose.focus();
+              return;
+            }
+          }
+          if (e.key === 'Escape' && primaryNav.classList.contains('active')) {
+            closeNav(true);
+          }
+        });
+      } else {
+        document.addEventListener('keydown', function (e) {
+          if (lightbox && lightbox.classList.contains('open')) {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closeLightbox();
+            } else if (e.key === 'Tab') {
+              e.preventDefault();
+              lightboxClose.focus();
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

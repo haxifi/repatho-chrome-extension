@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+      - name: Build production extension
+        run: npm run build
+
+      - name: Validate Manifest V3 output
+        if: github.ref == 'refs/heads/main'
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const outDir = '.output/chrome-mv3';
+            const manifest = JSON.parse(fs.readFileSync(path.join(outDir, 'manifest.json'), 'utf8'));
+            if (manifest.manifest_version !== 3) throw new Error('Expected manifest_version 3');
+            if (!manifest.permissions?.includes('storage')) throw new Error('Missing storage permission');
+            if (!manifest.permissions?.includes('declarativeNetRequestWithHostAccess')) throw new Error('Missing declarativeNetRequestWithHostAccess');
+            for (const iconPath of Object.values(manifest.icons || {})) {
+              if (!fs.existsSync(path.join(outDir, iconPath))) throw new Error('Missing icon: ' + iconPath);
+            }
+            console.log('Validated Manifest V3 output successfully.');
+          "
+
+      - name: Install Playwright Chromium
+        if: github.ref == 'refs/heads/main'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        if: github.ref == 'refs/heads/main'
+        run: npm run test:e2e

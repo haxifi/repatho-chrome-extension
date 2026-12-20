@@ -1,0 +1,496 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Repatho Centralized Design Tokens
+   - Default Theme: Dark (first-class elevated charcoal-slate surfaces)
+   - Light Theme: Crisp light surfaces
+   - Interactive Brand Palette: #0067C0 (Light) / #0078D4 & #38BDF8 (Dark)
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface Elevation Levels */
+  --bg-canvas: #111419;
+  --bg-shell: #161A21;
+  --bg-surface: #1C212A;
+  --bg-modal: #1E242E;
+  --bg-elevated: #232A36;
+  --bg-subtle: #181D25;
+  --bg-hover: #293140;
+  --bg-control: #252C38;
+  --bg-control-hover: #2E3746;
+  --bg-input: #14181F;
+  --bg-input-focus: #161B23;
+  --bg-backdrop: rgba(8, 10, 14, 0.72);
+
+  /* Typography */
+  --text-primary: #F5F7FA;
+  --text-secondary: #C5CDD9;
+  --text-muted: #9AA6BA;
+  --text-subtle: #8894A8;
+
+  /* Borders & Hairline Dividers */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: #2B3342;
+  --border-strong: #394356;
+
+  /* Repatho Brand Accent Tokens (Dark Theme Palette) */
+  --brand-primary: #0078D4;
+  --brand-primary-hover: #006CBE;
+  --brand-primary-active: #005A9E;
+  --brand-text: #38BDF8;
+  --brand-text-strong: #7DD3FC;
+  --brand-subtle-bg: rgba(0, 120, 212, 0.16);
+  --brand-subtle-hover-bg: rgba(0, 120, 212, 0.25);
+  --brand-subtle-border: rgba(56, 189, 248, 0.30);
+  --brand-selected-bg: rgba(0, 120, 212, 0.18);
+  --brand-selected-ring: rgba(56, 189, 248, 0.48);
+  --brand-muted-fill: #2A5D96;
+
+  /* Focus Indicators */
+  --focus-ring: #38BDF8;
+  --focus-ring-soft: rgba(56, 189, 248, 0.24);
+
+  /* Form Controls */
+  --switch-off-bg: #4B5568;
+  --switch-knob: #FFFFFF;
+  --checkbox-bg: #14181F;
+  --checkbox-border: #647084;
+
+  /* Semantic Status Tokens */
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-hover-bg: rgba(16, 185, 129, 0.22);
+  --status-success-border: rgba(52, 211, 153, 0.28);
+  --status-success-text: #6EE7B7;
+  --status-success-solid: #047857;
+  --status-success-solid-hover: #065F46;
+  --status-success-muted: #0A7B5A;
+
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-border: rgba(251, 191, 36, 0.30);
+  --status-warning-text: #FCD34D;
+  --status-warning-solid: #B45309;
+  --status-warning-solid-hover: #92400E;
+
+  --status-danger-bg: rgba(244, 63, 94, 0.14);
+  --status-danger-hover-bg: rgba(244, 63, 94, 0.22);
+  --status-danger-border: rgba(251, 113, 133, 0.30);
+  --status-danger-text: #FDA4AF;
+  --status-danger-solid: #E11D48;
+  --status-danger-solid-hover: #BE123C;
+
+  --status-neutral-bg: #252C38;
+  --status-neutral-text: #9BA6B8;
+
+  /* Theme Switch & Donation Accents */
+  --theme-icon-color: #FBBF24;
+  --donate-bg: rgba(255, 196, 57, 0.14);
+  --donate-border: rgba(255, 196, 57, 0.40);
+  --donate-fg: #FFD466;
+  --donate-hover-bg: #FFC439;
+  --donate-hover-border: #E5AF00;
+  --donate-hover-fg: #002569;
+
+  /* Tooltips & Elevation Shadows */
+  --tooltip-bg: #272E3B;
+  --tooltip-fg: #F5F7FA;
+  --tooltip-border: #3B4659;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-tooltip: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surface Elevation Levels */
+  --bg-canvas: #F5F7FA;
+  --bg-shell: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-modal: #FFFFFF;
+  --bg-elevated: #F8FAFC;
+  --bg-subtle: #F1F5F9;
+  --bg-hover: #F1F5F9;
+  --bg-control: #FFFFFF;
+  --bg-control-hover: #F8FAFC;
+  --bg-input: #FFFFFF;
+  --bg-input-focus: #FFFFFF;
+  --bg-backdrop: rgba(15, 23, 42, 0.42);
+
+  /* Typography */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #526074;
+  --text-subtle: #64748B;
+
+  /* Borders & Hairline Dividers */
+  --border-subtle: #EEF2F6;
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Repatho Brand Accent Tokens (Light Theme Palette) */
+  --brand-primary: #0067C0;
+  --brand-primary-hover: #005AA8;
+  --brand-primary-active: #004E92;
+  --brand-text: #0067C0;
+  --brand-text-strong: #0055A0;
+  --brand-subtle-bg: #EBF4FE;
+  --brand-subtle-hover-bg: #DBEAFE;
+  --brand-subtle-border: rgba(0, 103, 192, 0.24);
+  --brand-selected-bg: #EFF6FF;
+  --brand-selected-ring: rgba(0, 103, 192, 0.42);
+  --brand-muted-fill: #4B8CE8;
+
+  /* Focus Indicators */
+  --focus-ring: #0067C0;
+  --focus-ring-soft: rgba(0, 103, 192, 0.18);
+
+  /* Form Controls */
+  --switch-off-bg: #758298;
+  --switch-knob: #FFFFFF;
+  --checkbox-bg: #FFFFFF;
+  --checkbox-border: #64748B;
+
+  /* Semantic Status Tokens */
+  --status-success-bg: #ECFDF5;
+  --status-success-hover-bg: #D1FAE5;
+  --status-success-border: #A7F3D0;
+  --status-success-text: #065F46;
+  --status-success-solid: #047857;
+  --status-success-solid-hover: #065F46;
+  --status-success-muted: #19946B;
+
+  --status-warning-bg: #FFFBEB;
+  --status-warning-border: #FDE68A;
+  --status-warning-text: #92400E;
+  --status-warning-solid: #B45309;
+  --status-warning-solid-hover: #92400E;
+
+  --status-danger-bg: #FFF1F2;
+  --status-danger-hover-bg: #FFE4E6;
+  --status-danger-border: #FECDD3;
+  --status-danger-text: #9F1239;
+  --status-danger-solid: #E11D48;
+  --status-danger-solid-hover: #BE123C;
+
+  --status-neutral-bg: #E2E8F0;
+  --status-neutral-text: #475569;
+
+  /* Theme Switch & Donation Accents */
+  --theme-icon-color: #0067C0;
+  --donate-bg: rgba(255, 196, 57, 0.18);
+  --donate-border: rgba(229, 175, 0, 0.50);
+  --donate-fg: #003087;
+  --donate-hover-bg: #FFC439;
+  --donate-hover-border: #E5AF00;
+  --donate-hover-fg: #002569;
+
+  /* Tooltips & Elevation Shadows */
+  --tooltip-bg: #0F172A;
+  --tooltip-fg: #F8FAFC;
+  --tooltip-border: #1E293B;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-modal: 0 20px 44px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-tooltip: 0 6px 16px rgba(15, 23, 42, 0.14);
+}
+
+/* ==========================================================================
+   Global Base & Smooth Post-Paint Theme Transitions
+   ========================================================================== */
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+}
+
+:where(html.theme-ready) :where(body, header, aside, main, section, div, li, input, textarea, button, a) {
+  transition-property: background-color, border-color, color, box-shadow, fill, stroke;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   Shared Interactive Control Primitives
+   ========================================================================== */
+
+.repatho-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 4.5px;
+  border: 1.5px solid var(--checkbox-border);
+  background-color: var(--checkbox-bg);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.repatho-checkbox:hover {
+  border-color: var(--brand-primary);
+}
+
+.repatho-checkbox:checked {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.repatho-checkbox:checked:hover {
+  background-color: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+}
+
+.repatho-checkbox:checked::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.repatho-checkbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+  border-color: var(--focus-ring);
+}
+
+.repatho-input {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.repatho-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.repatho-input:focus {
+  outline: none;
+  background-color: var(--bg-input-focus);
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+.repatho-btn-primary {
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.repatho-btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-primary-hover);
+}
+
+.repatho-btn-primary:active:not(:disabled) {
+  background-color: var(--brand-primary-active);
+}
+
+.repatho-btn-primary:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+.repatho-btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+.repatho-btn-secondary {
+  background-color: var(--bg-control);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.repatho-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-control-hover);
+  color: var(--text-primary);
+}
+
+.repatho-btn-secondary:focus-visible {
+  outline: none;
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+.repatho-btn-brand-subtle {
+  background-color: var(--brand-subtle-bg);
+  color: var(--brand-text);
+  border: 1px solid var(--brand-subtle-border);
+  cursor: pointer;
+}
+
+.repatho-btn-brand-subtle:hover:not(:disabled) {
+  background-color: var(--brand-subtle-hover-bg);
+}
+
+.repatho-btn-brand-subtle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+.repatho-btn-danger-subtle {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border: 1px solid var(--status-danger-border);
+  cursor: pointer;
+}
+
+.repatho-btn-danger-subtle:hover:not(:disabled) {
+  background-color: var(--status-danger-hover-bg);
+}
+
+.repatho-btn-danger-subtle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+/* PayPal Toolbar Button */
+.repatho-btn-paypal {
+  background-color: var(--donate-bg);
+  color: var(--donate-fg);
+  border: 1px solid var(--donate-border);
+  cursor: pointer;
+}
+
+.repatho-btn-paypal .paypal-mark-dark {
+  fill: #003087;
+}
+
+.repatho-btn-paypal .paypal-mark-light {
+  fill: #0079C1;
+}
+
+:root[data-theme="dark"] .repatho-btn-paypal .paypal-mark-dark {
+  fill: #7DD3FC;
+}
+
+:root[data-theme="dark"] .repatho-btn-paypal .paypal-mark-light {
+  fill: #38BDF8;
+}
+
+.repatho-btn-paypal:hover {
+  background-color: var(--donate-hover-bg);
+  border-color: var(--donate-hover-border);
+  color: var(--donate-hover-fg);
+}
+
+.repatho-btn-paypal:hover .paypal-mark-dark {
+  fill: #003087;
+}
+
+.repatho-btn-paypal:hover .paypal-mark-light {
+  fill: #0079C1;
+}
+
+.repatho-btn-paypal:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+/* Subtle Hover / Focus Tooltip */
+.repatho-tooltip {
+  position: relative;
+}
+
+.repatho-tooltip[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-3px);
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  border: 1px solid var(--tooltip-border);
+  box-shadow: var(--shadow-tooltip);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  width: max-content;
+  max-width: 240px;
+  white-space: normal;
+  text-align: center;
+  padding: 5px 9px;
+  border-radius: 6px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+  z-index: 40;
+}
+
+.repatho-tooltip-end[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-3px);
+}
+
+.repatho-tooltip:hover[data-tooltip]::after,
+.repatho-tooltip:focus-visible[data-tooltip]::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.repatho-tooltip-end:hover[data-tooltip]::after,
+.repatho-tooltip-end:focus-visible[data-tooltip]::after {
+  transform: translateY(0);
+}
+
+/* Unified Switch Focus Indicator */
+.repatho-switch:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px var(--focus-ring-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .repatho-checkbox {
+    border: 2px solid ButtonText;
+    forced-color-adjust: none;
+    background-color: Canvas;
+  }
+
+  .repatho-checkbox:checked {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  .repatho-checkbox:checked::after {
+    border-left-color: HighlightText;
+    border-bottom-color: HighlightText;
+  }
+
+  .repatho-switch {
+    border: 2px solid ButtonText;
+  }
+
+  .repatho-btn-primary:focus-visible,
+  .repatho-btn-secondary:focus-visible,
+  .repatho-btn-brand-subtle:focus-visible,
+  .repatho-btn-danger-subtle:focus-visible,
+  .repatho-btn-paypal:focus-visible,
+  .repatho-switch:focus-visible,
+  .repatho-checkbox:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
