@@ -627,6 +627,20 @@ code {
   background: var(--rp-accent-active);
 }
 
+.btn-cws {
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.btn-cws:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 103, 192, 0.32);
+}
+
+.cws-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
 .btn-secondary {
   background: var(--rp-surface);
   color: var(--rp-text);
@@ -1454,6 +1468,10 @@ code {
 
   .main-nav {
     padding: 14px 14px 18px;
+  }
+
+  .hero-cta-group .btn-cws {
+    width: 100%;
   }
 }
 

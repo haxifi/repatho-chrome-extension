@@ -38,6 +38,44 @@ jobs:
       - name: Build production extension
         run: npm run build
 
+      - name: Verify static site & screenshot assets
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const siteDir = path.resolve('site');
+            const requiredFiles = [
+              'index.html',
+              'privacy.html',
+              'privacy.md',
+              'styles.css',
+              'resources/screenshots/Screenshot-1.png',
+              'resources/screenshots/Screenshot-2.png',
+              'resources/screenshots/Screenshot-3.png',
+              'resources/screenshots/Screenshot-4.png',
+              'resources/screenshots/Promotional-image.png',
+            ];
+            for (const rel of requiredFiles) {
+              const full = path.join(siteDir, rel);
+              if (!fs.existsSync(full) || fs.statSync(full).size === 0) {
+                throw new Error('Missing or empty site file: ' + rel);
+              }
+            }
+            for (const htmlFile of ['index.html', 'privacy.html']) {
+              const html = fs.readFileSync(path.join(siteDir, htmlFile), 'utf8');
+              for (const match of html.matchAll(/(?:src|data-lightbox-src|href)=\"([^\"]+)\"/g)) {
+                const ref = match[1];
+                if (/^(https?:|data:|mailto:|#)/.test(ref)) continue;
+                const clean = ref.split('#')[0].split('?')[0];
+                const resolved = path.resolve(siteDir, clean);
+                if (!resolved.startsWith(siteDir + path.sep) || !fs.existsSync(resolved)) {
+                  throw new Error('Broken local reference in ' + htmlFile + ': ' + ref);
+                }
+              }
+            }
+            console.log('Verified static site and screenshot assets successfully.');
+          "
+
       - name: Validate Manifest V3 output
         if: github.ref == 'refs/heads/main'
         run: |
@@ -51,6 +89,12 @@ jobs:
             if (!manifest.permissions?.includes('declarativeNetRequestWithHostAccess')) throw new Error('Missing declarativeNetRequestWithHostAccess');
             for (const iconPath of Object.values(manifest.icons || {})) {
               if (!fs.existsSync(path.join(outDir, iconPath))) throw new Error('Missing icon: ' + iconPath);
+            }
+            if (manifest.options_ui?.page && !fs.existsSync(path.join(outDir, manifest.options_ui.page))) {
+              throw new Error('Missing options_ui page: ' + manifest.options_ui.page);
+            }
+            if (manifest.action?.default_popup && !fs.existsSync(path.join(outDir, manifest.action.default_popup))) {
+              throw new Error('Missing default_popup page: ' + manifest.action.default_popup);
             }
             console.log('Validated Manifest V3 output successfully.');
           "

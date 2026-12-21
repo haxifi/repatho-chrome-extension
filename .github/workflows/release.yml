@@ -35,6 +35,8 @@ jobs:
         run: |
           npm run build
           npm run build:zip
+          test -f .output/chrome-mv3/manifest.json
+          ls -lh .output/*-chrome.zip
 
       - name: Create GitHub Release with ZIP artifact
         uses: softprops/action-gh-release@v2

@@ -31,6 +31,24 @@ jobs:
           test -f site/privacy.md
           test -f site/styles.css
           test -f site/resources/screenshots/Screenshot-1.png
+          test -f site/resources/screenshots/Screenshot-2.png
+          test -f site/resources/screenshots/Screenshot-3.png
+          test -f site/resources/screenshots/Screenshot-4.png
+          test -f site/resources/screenshots/Promotional-image.png
+          python3 - <<'EOF'
+          import pathlib, re
+          site_dir = pathlib.Path('site')
+          for html_name in ('index.html', 'privacy.html'):
+              html = (site_dir / html_name).read_text(encoding='utf-8')
+              refs = re.findall(r'(?:src|data-lightbox-src|href)="([^"]+)"', html)
+              for ref in refs:
+                  if ref.startswith(('http://', 'https://', 'data:', 'mailto:', '#')):
+                      continue
+                  target = (site_dir / ref.split('#')[0].split('?')[0]).resolve()
+                  if not target.is_file() or not target.is_relative_to(site_dir.resolve()):
+                      raise SystemExit(f'Missing local asset referenced in {html_name}: {ref}')
+          print('Verified static site files and screenshot assets successfully.')
+          EOF
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
