@@ -1,6 +1,6 @@
 # Privacy Policy — Repatho
 
-*Last updated: 2026-12-18*
+*Last updated: 2026-12-25*
 
 **Repatho – Every URL, your destination.** operates entirely locally inside your web browser.
 
@@ -41,6 +41,7 @@ Repatho is an independently developed, non-commercial personal project distribut
 - **Voluntary PayPal Donations**: Both the Repatho Options toolbar and informational website include an optional link to **PayPal** (`https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86`) to help support development, maintenance, and infrastructure expenses.
 - **No Unlocked Features & No Extension Data Sent**: Donations are entirely voluntary, grant zero additional functionality, privileges, or priority support, and do not transmit extension rules, URLs, or storage data to PayPal.
 - **Third-Party Processing**: Clicking the donation link opens PayPal's external page in your browser, where any information you enter is governed directly by PayPal's Privacy Statement and terms.
+- **Source Repository Link**: The Options toolbar also includes an optional external link to the official GitHub repository (`https://github.com/haxifi/repatho-chrome-extension`). Clicking it is strictly user-initiated, opens GitHub in a new tab, and sends no extension rules, URLs, or storage data.
 
 ## 6. Deleting Your Data & Managing Permissions
 

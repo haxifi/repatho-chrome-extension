@@ -77,7 +77,6 @@ jobs:
           "
 
       - name: Validate Manifest V3 output
-        if: github.ref == 'refs/heads/main'
         run: |
           node -e "
             const fs = require('node:fs');
@@ -87,6 +86,11 @@ jobs:
             if (manifest.manifest_version !== 3) throw new Error('Expected manifest_version 3');
             if (!manifest.permissions?.includes('storage')) throw new Error('Missing storage permission');
             if (!manifest.permissions?.includes('declarativeNetRequestWithHostAccess')) throw new Error('Missing declarativeNetRequestWithHostAccess');
+            for (const disallowed of ['<all_urls>', 'http://*/*', 'https://*/*', '*://*/*']) {
+              if (manifest.permissions?.includes(disallowed) || manifest.host_permissions?.includes(disallowed)) {
+                throw new Error('Unexpected broad upfront host permission: ' + disallowed);
+              }
+            }
             for (const iconPath of Object.values(manifest.icons || {})) {
               if (!fs.existsSync(path.join(outDir, iconPath))) throw new Error('Missing icon: ' + iconPath);
             }
