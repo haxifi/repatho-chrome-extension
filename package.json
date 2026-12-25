@@ -22,7 +22,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "svelte": "^5.61.1"
+    "svelte": "5.61.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -33,10 +33,10 @@
     "@wxt-dev/module-svelte": "^2.0.5",
     "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.24.1",
-    "svelte-check": "^4.8.1",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
     "wxt": "^0.21.5"
   }
