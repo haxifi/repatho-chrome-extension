@@ -2,7 +2,7 @@
 
 *Last updated: 2026-12-25*
 
-**Repatho – Every URL, your destination.** is a Chrome Manifest V3 extension that operates locally inside your web browser. This Privacy Policy covers the Repatho Chrome extension and its static informational website (`https://repatho.haxifi.workers.dev/`).
+**Repatho (Every URL, your destination.)** is a Chrome Manifest V3 extension that operates locally inside your web browser. This Privacy Policy covers the Repatho Chrome extension and its static informational website (`https://repatho.haxifi.workers.dev/`).
 
 ## 1. Information Repatho Accesses
 
