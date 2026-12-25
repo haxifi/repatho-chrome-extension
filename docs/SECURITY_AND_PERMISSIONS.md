@@ -4,7 +4,7 @@
 
 | Manifest Key | Value | Justification |
 |---|---|---|
-| `permissions` | `storage` | Persists local redirect rules, managed DNR rule IDs, and corrupted recovery backups in `chrome.storage.local`. |
+| `permissions` | `storage` | Persists local redirect rules, managed DNR rule IDs, corrupted recovery backups, and UI theme preference (`urm_theme`) in `chrome.storage.local`. |
 | `permissions` | `declarativeNetRequestWithHostAccess` | Executes Chrome's native `main_frame` URL redirect transforms strictly on origins with approved host access, avoiding broad install-time permission warnings. |
 | `optional_host_permissions` | `http://*/*`, `https://*/*` | Allows users to configure arbitrary enterprise remote domains or local servers without requesting upfront host access at install time. |
 | `minimum_chrome_version` | `102` | Required for MV3 `optional_host_permissions` (102+), `declarativeNetRequestWithHostAccess` (96+), and `replaceOnly` query transforms (94+). |
@@ -24,7 +24,8 @@ Implemented in [`src/application/PermissionService.ts`](../src/application/Permi
 
 ## 3. Application & Extension Security Controls
 
-- **Sender Validation**: `entrypoints/background.ts` rejects any `chrome.runtime.onMessage` payload where `sender.id !== chrome.runtime.id` and validates the message union via `isValidBackgroundMessage()`.
+- **Sender Validation**: `entrypoints/background.ts` validates every `chrome.runtime.onMessage` call via `isAuthorizedExtensionSender()` (`sender.id === chrome.runtime.id`, extension origin/URL prefix, and tab-page checks) and verifies payload structure via `isValidBackgroundMessage()`.
 - **No Remotely Hosted Code or Dynamic Evaluation**: All scripts are bundled locally by Vite/WXT. No `eval()`, `new Function()`, remote `<script>` tags, or template/JS-evaluated query expressions exist.
-- **Scheme & Injection Safeguards**: `UrlValidator.ts` restricts protocols strictly to `http:` and `https:`, rejecting `chrome://`, `chrome-extension://`, `file://`, `data:`, `javascript:`, embedded credentials, and path traversal (`..`). `UrlTransformer.ts` mutates `URL` properties directly rather than concatenating strings.
+- **External Links**: User-initiated external links in the Options toolbar (GitHub repository and PayPal donations) open with `target="_blank" rel="noopener noreferrer"` and send no extension data.
+- **Scheme & Injection Safeguards**: `UrlValidator.ts` restricts protocols strictly to `http:` and `https:`, rejecting `chrome://`, `chrome-extension://`, `file://`, `data:`, `javascript:`, embedded credentials, port `0`, backslashes and non-ASCII/control characters in `matchPathPrefix`, and path traversal (`..`). Query keys reject control characters, whitespace, `=`, `&`, `#`, and `?`. `UrlTransformer.ts` mutates `URL` properties directly rather than concatenating strings.
 - **Unrelated DNR Rule Isolation**: `DynamicRulesManager` tracks Repatho-owned rule IDs in `urm_managed_rule_ids` and never removes unrecognized dynamic rules.

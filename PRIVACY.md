@@ -2,7 +2,7 @@
 
 *Last updated: 2026-12-25*
 
-**Repatho – Every URL, your destination.** operates entirely locally inside your web browser.
+**Repatho (Every URL, your destination.)** operates entirely locally inside your web browser.
 
 ## 1. Information Repatho Accesses
 
