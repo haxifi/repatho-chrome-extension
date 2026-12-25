@@ -189,3 +189,103 @@ All commands executed locally on Windows with Node.js `v26.15.1` (`npm.cmd`):
 **Conclusion: Ready with documented limitations.**
 
 The Repatho extension package (`.output/repatho-1.0.0-chrome.zip`, `81.85 kB`), core runtime behavior, Manifest V3 security posture, dark/light themes, accessibility, automated tests (`59/59` Vitest + `1/1` Chromium E2E), local documentation, and static website source code are thoroughly verified, synchronized, and free of critical or high-severity runtime defects. Addressing the single publisher metadata prerequisite (support email) and monitoring the upstream dev-only `domutils` advisory complete the release path.
+
+---
+
+## 11. Final Remediation - 2026-12-25
+
+Targeted follow-up remediation executed on `fix/bug-hunter-comprehensive-audit` (starting from commit `35945f80cc6376afb3dfe96269dcf55e242ac29b`), preserving all prior findings and historical baselines above.
+
+### Summary Table
+
+| ID | Category | Original Problem | Final Status | Summary |
+|---|---|---|---|---|
+| `BH-15` | Dependencies / Security | `domutils@3.2.2` advisories (`wxt -> linkedom -> htmlparser2 -> domutils`) | **DEFERRED** | Upstream `wxt@0.21.5`, `linkedom@0.18.15`, and `htmlparser2@^10.1.0` have no compatible patched version (`fixAvailable: false`). Forcing `domutils@4.x` breaks `domhandler`/`domelementtype` major versions. `0` prod vulnerabilities. |
+| `CWS-EMAIL` | Release Gate / Owner Input | Missing publisher support email placeholder | **BLOCKED** | No authoritative public support email exists in repository config or docs. Git commit author emails were intentionally NOT used. Placeholder preserved; owner input required across 9 files. |
+| `ASSET-REFRESH` | Screenshots / Visual Docs | `Screenshot-1.png`, `docs/images/options-page.png`, `640x400-1.png`, `1400x560.png` predated the GitHub icon | **FIXED** | Refreshed all 4 Options screenshots (plus `docs/images/popup.png`) directly from the live built extension in Chromium; `public/google-store/*.png` verified 24-bit RGB (no alpha) and excluded from the runtime bundle/ZIP. |
+| `DEPS-MINOR` | Dependencies / Maintenance | Outdated `svelte`, `svelte-check`, `typescript-eslint` | **PARTIALLY FIXED** | Upgraded `svelte-check` (`4.8.1 → ^4.8.2`) and `typescript-eslint` (`8.76.0 → ^8.77.0`) cleanly. Held and exact-pinned `svelte` at `5.61.1` because `5.63.0` introduced new deprecation warnings (`const_tag_deprecated`, `action_deprecated`) across 5 components. |
+| `QA-EXT-URLS` | External Verification | Live external URLs unverified | **PARTIALLY FIXED** | Verified `15/16` real external URLs return HTTP `200 OK` (including Chrome Web Store, GitHub, Cloudflare site, privacy URL, OG image, PolyForm license, and 10 Chrome docs). Updated 1 redirected doc URL (`user_data/` → `user-data-faq`). PayPal donation URL returned HTTP `403` to automated non-browser `fetch()` (expected WAF/bot protection; requires manual browser spot-check). |
+
+### Detailed Item Records
+
+#### `BH-15` — Upstream Dev-Only `domutils@3.2.2` Advisory
+- **Original Problem:** Full `npm.cmd audit` reports 5 High entries cascading from `domutils@3.2.2` (`GHSA-42h4-gpjh-8xhf` High, `GHSA-67qx-9g9r-35qr` High, `GHSA-qx47-vpjg-465w` Moderate, `GHSA-f3vc-4w2g-4762` Moderate, `GHSA-5pwf-qwq7-cwxj` Moderate, `GHSA-pvqx-4ghw-x6gp` Moderate; affected range `<=4.0.2`).
+- **Affected Path:** `@wxt-dev/module-svelte@2.0.5` → `wxt@0.21.5` → `linkedom@0.18.15` → `htmlparser2@10.1.0` → `domutils@3.2.2`.
+- **Root Cause & Compatibility Check:** `wxt@0.21.5`, `@wxt-dev/module-svelte@2.0.5`, and `linkedom@0.18.15` are already at their latest published versions. `linkedom@0.18.15` requires `htmlparser2@^10.1.0`, which depends on `domutils@^3.2.2`, `domhandler@^5.0.3`, `domelementtype@^2.3.0`, and `entities@^7.0.1`. Both `htmlparser2@11/12` and `domutils@4.1.2` bump to `domhandler@^6.0.0`, `domelementtype@^3.0.0`, and `entities@^8.0.0`.
+- **Files Changed:** None (no unsafe `overrides` added).
+- **Validation:** `npm.cmd audit --omit=dev` → `0 vulnerabilities`; `npm.cmd audit` → reproduces the 5 High dev-only entries (`fixAvailable: false`). `domutils` is never bundled into `.output/chrome-mv3/` or `.output/repatho-1.0.0-chrome.zip`.
+- **Final Status:** **DEFERRED** (explicitly open awaiting upstream `linkedom`/`wxt` upgrade to `htmlparser2 >=11`).
+
+#### `CWS-EMAIL` — Publisher Support Email Placeholder
+- **Original Problem:** Placeholder support email required prior to Chrome Web Store publication.
+- **Root Cause:** No authoritative public support email is declared in repository configuration or docs; Git commit author emails must not be assumed to be public support addresses.
+- **Affected Locations Preserved:**
+  - `PRIVACY.md:54`
+  - `site/privacy.md:71`
+  - `site/privacy.html:314`
+  - `site/README.md:51`
+  - `docs/CHROME_WEB_STORE_RELEASE_CHECKLIST.md:23`
+  - `docs/GOOGLE_CHROME_WEB_STORE_COMPLIANCE.md:99`
+  - `docs/audits/CHROME_WEB_STORE_PUBLICATION_READINESS.md:84,85,107`
+  - `BUG_HUNTER_REPORT.md:243`
+  - `PRODUCTION_READINESS_REPORT.md`
+- **Files Changed:** None (placeholder preserved cleanly pending owner input).
+- **Final Status:** **BLOCKED** (requires publisher-supplied monitored email address before CWS submission).
+
+#### `ASSET-REFRESH` — Outdated Options Screenshots
+- **Original Problem:** `site/resources/screenshots/Screenshot-1.png`, `docs/images/options-page.png`, `public/google-store/640x400-1.png`, and `public/google-store/1400x560.png` predated the GitHub icon button added next to PayPal. (`Screenshot-2..4.png`, `640x400-2..4.png`, and `440x280.png` do not show the Options toolbar and remain current.)
+- **Root Cause:** Screenshots were captured before commit `fe76113`.
+- **Files Changed:**
+  - `site/resources/screenshots/Screenshot-1.png` (`2028×1413`, 8-bit RGBA, `377,566 B` — real `MyCompany / Develop / Portal application` view, `1 active rule(s)`, `Permissions (1)`, GitHub + PayPal icons visible)
+  - `public/google-store/640x400-1.png` (`640×400`, 24-bit RGB `colorType=2`, no alpha, `39,638 B`)
+  - `public/google-store/1400x560.png` (`1400×560`, 24-bit RGB `colorType=2`, no alpha, `127,889 B` — framed dark-blue backdrop)
+  - `docs/images/options-page.png` (`1280×1267`, 24-bit RGB `colorType=2`, `110,941 B` — refreshed via `UPDATE_SCREENSHOTS=1 npm.cmd run test:e2e`)
+  - `docs/images/popup.png` (`348×286`, 24-bit RGB `colorType=2`, `15,518 B` — refreshed via `UPDATE_SCREENSHOTS=1 npm.cmd run test:e2e`)
+- **Validation:** Visually inspected every updated PNG, confirmed exact dimensions & `colorType=2` (no alpha) on Chrome Web Store assets, confirmed `.output/chrome-mv3/google-store` absent and ZIP strictly contains the 13 runtime files, confirmed `0` broken local site refs and `0` broken relative Markdown links across all 25 tracked `.md` files.
+- **Final Status:** **FIXED**.
+
+#### `DEPS-MINOR` — Safe Minor Dependency Updates
+- **Original Problem:** `svelte` (`5.61.1 → 5.63.0`), `svelte-check` (`4.8.1 → 4.8.2`), and `typescript-eslint` (`8.76.0 → 8.77.0`) had newer versions available.
+- **Evaluation:**
+  - `svelte-check@4.8.2`: compatible (`svelte ^4 || ^5`, `typescript ^5 || ^6 || ^7.1`) — **upgraded**.
+  - `typescript-eslint@8.77.0`: compatible (`eslint ^8.57 || ^9 || ^10`, `typescript >=4.8.4 <6.1.0`) — **upgraded**.
+  - `svelte@5.63.0`: introduced deprecation warnings (`const_tag_deprecated` in `SidebarTree.svelte` and `action_deprecated` in `ConfirmDialog.svelte`, `GroupCategoryModal.svelte`, `ImportExportModal.svelte`, `PermissionsModal.svelte`) requiring multi-component syntax migration — **held & pinned at `5.61.1`** to keep zero warnings without speculative refactoring.
+- **Files Changed:** `package.json`, `package-lock.json`.
+- **Validation:** `eslint .` (`0` errors), `svelte-check` (`0` errors, `0` warnings), `vitest run` (`59/59` passed), `wxt build` (`266.17 kB`), `wxt zip` (`81.85 kB`), `playwright test` (`1/1` passed), `npm.cmd audit --omit=dev` (`0` vulnerabilities).
+- **Final Status:** **PARTIALLY FIXED** (`svelte-check` and `typescript-eslint` updated; `svelte` intentionally held/pinned at `5.61.1` pending dedicated `{@attach}`/`$derived` migration).
+
+#### `QA-EXT-URLS` — External URL Reachability
+- **Method:** Read-only Node `fetch()` with redirect following and browser User-Agent across all extracted public HTTP/HTTPS URLs (excluding local/example/match-pattern literals).
+- **Results:**
+  - `200 OK` — `https://chromewebstore.google.com/detail/repatho/jlomhgopgmgjlfahacohhpbnppiaoifa` (redirected to `?ucbcb=1`)
+  - `200 OK` — `https://github.com/haxifi/repatho-chrome-extension` (no redirect)
+  - `200 OK` — `https://repatho.haxifi.workers.dev/` (no redirect)
+  - `200 OK` — `https://repatho.haxifi.workers.dev/privacy.html` (redirected cleanly to `/privacy`)
+  - `200 OK` — `https://repatho.haxifi.workers.dev/resources/screenshots/Promotional-image.png` (no redirect)
+  - `200 OK` — `https://polyformproject.org/licenses/noncommercial/1.0.0` (no redirect)
+  - `200 OK` — `https://polyformproject.org/licenses/noncommercial/1.0.0.txt` (no redirect)
+  - `200 OK` — all 10 `https://developer.chrome.com/docs/...` URLs (updated redirected `user_data/` link in `docs/audits/CHROME_WEB_STORE_PUBLICATION_READINESS.md` to canonical `.../program-policies/user-data-faq`)
+  - `403` — `https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86` (PayPal WAF/bot protection against automated non-browser clients; not bypassed — requires manual browser spot-check)
+- **Files Changed:** `docs/audits/CHROME_WEB_STORE_PUBLICATION_READINESS.md`.
+- **Final Status:** **PARTIALLY FIXED** (15/16 public URLs verified `200 OK`; PayPal returned `403` to automated `fetch()` and remains pending manual browser check).
+
+### Final Validation Pipeline Comparison
+
+| Check | Previous Baseline | Final Remediation Result |
+|---|---|---|
+| `npm.cmd run lint` | 0 errors, 0 warnings | **Passed** (0 errors, 0 warnings) |
+| `npm.cmd run typecheck` | 0 errors, 0 warnings | **Passed** (0 errors, 0 warnings) |
+| `npm.cmd test` | 12 files, 59 passed | **Passed** (12 files, 59 passed, `927ms`) |
+| `npm.cmd run build` | Passed (`266.17 kB`) | **Passed** (`266.17 kB`, `google-store/` absent) |
+| `npm.cmd run build:zip` | Passed (`81.85 kB`) | **Passed** (`81.85 kB`, 13 runtime files only) |
+| `npm.cmd run test:e2e` | 1/1 passed | **Passed** (1/1 passed in Chromium, `23.3s` / `24.0s` total, with `UPDATE_SCREENSHOTS=1`) |
+| `npm.cmd audit --omit=dev` | 0 vulnerabilities | **Passed** (0 vulnerabilities) |
+| `npm.cmd audit` (full dev tree) | 5 High entries (`BH-15`) | **5 High entries** (unchanged upstream dev-only `domutils@3.2.2`, `fixAvailable: false`) |
+| Site & Markdown link check | 24 `.md` files, 0 broken | **Passed** (`25` `.md` files, `0` broken; `0` broken local site refs) |
+| Consistency check | Synchronized | **Verified** (`PolyForm-Noncommercial-1.0.0`, GitHub/PayPal/CWS URLs, canonical/OG tags, MV3 permissions) |
+
+### Updated Final Assessment
+
+**Status: Production ready with documented limitations.**  
+All safely remediable code, packaging, screenshot, and documentation items are complete and verified. Publication to the Chrome Web Store remains gated solely by the owner-supplied support email (`CWS-EMAIL`) and manual browser confirmation of the PayPal link (`QA-EXT-URLS`), while `BH-15` awaits upstream `linkedom`/`wxt` updates and `svelte@5.63.0` awaits an optional deprecation migration.
+

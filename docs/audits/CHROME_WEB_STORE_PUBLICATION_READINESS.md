@@ -48,7 +48,7 @@ Without overwriting or duplicating the canonical files inside Git:
 
 ## C. Chrome Web Store Listing Content & Policy Compliance
 
-Reviewed against <https://developer.chrome.com/docs/webstore/program-policies/>, <https://developer.chrome.com/docs/webstore/>, and <https://developer.chrome.com/docs/webstore/user_data/>:
+Reviewed against <https://developer.chrome.com/docs/webstore/program-policies/>, <https://developer.chrome.com/docs/webstore/>, and <https://developer.chrome.com/docs/webstore/program-policies/user-data-faq>:
 
 - **Title**: `Repatho`
 - **Tagline**: `Every URL, your destination.`
