@@ -134,7 +134,7 @@ test.describe('Repatho E2E', () => {
       await expect(popupPage.getByTestId('popup-active-rule-count')).toHaveText('0');
       await popupPage.close();
 
-      // Open Options Page and verify initial Dark theme, sidebar width (+>=10%), toolbar order, and PayPal button
+      // Open Options Page and verify initial Dark theme, sidebar width (+>=10%), toolbar order, GitHub link, and PayPal button
       const optionsPage = await context.newPage();
       await optionsPage.setViewportSize({ width: 1280, height: 840 });
       await optionsPage.goto(`chrome-extension://${extensionId}/options.html`);
@@ -150,6 +150,16 @@ test.describe('Repatho E2E', () => {
       const themeToggleBtn = optionsPage.getByTestId('theme-toggle-btn');
       await expect(themeToggleBtn).toHaveAttribute('aria-label', 'Switch to Light Mode');
 
+      const githubBtn = optionsPage.getByTestId('github-repo-btn');
+      await expect(githubBtn).toHaveAttribute(
+        'href',
+        'https://github.com/haxifi/repatho-chrome-extension',
+      );
+      await expect(githubBtn).toHaveAttribute('target', '_blank');
+      await expect(githubBtn).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(githubBtn).toHaveAttribute('aria-label', 'View Repatho on GitHub');
+      await expect(githubBtn).toHaveAttribute('data-tooltip', 'View on GitHub');
+
       const paypalBtn = optionsPage.getByTestId('paypal-donate-btn');
       await expect(paypalBtn).toHaveAttribute(
         'href',
@@ -160,12 +170,24 @@ test.describe('Repatho E2E', () => {
 
       const importExportBox = await optionsPage.getByTestId('open-import-export-btn').boundingBox();
       const themeBox = await themeToggleBtn.boundingBox();
+      const githubBox = await githubBtn.boundingBox();
       const paypalBox = await paypalBtn.boundingBox();
       expect(importExportBox).not.toBeNull();
       expect(themeBox).not.toBeNull();
+      expect(githubBox).not.toBeNull();
       expect(paypalBox).not.toBeNull();
       expect(importExportBox!.x).toBeLessThan(themeBox!.x);
-      expect(themeBox!.x).toBeLessThan(paypalBox!.x);
+      expect(themeBox!.x).toBeLessThan(githubBox!.x);
+      expect(githubBox!.x).toBeLessThan(paypalBox!.x);
+      expect(githubBox!.y).toBeCloseTo(paypalBox!.y, 0);
+      expect(githubBox!.height).toBeCloseTo(paypalBox!.height, 0);
+
+      // Verify keyboard focus moves from Theme Toggle to GitHub button to PayPal button
+      await themeToggleBtn.focus();
+      await optionsPage.keyboard.press('Tab');
+      await expect(githubBtn).toBeFocused();
+      await optionsPage.keyboard.press('Tab');
+      await expect(paypalBtn).toBeFocused();
 
       await expect(optionsPage.getByTestId('new-group-btn')).toHaveCSS(
         'background-color',
