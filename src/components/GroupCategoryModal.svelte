@@ -51,6 +51,10 @@
     const trimmed = name.trim();
     if (!trimmed) {
       error = 'Name is required.';
+      const formEl = event.currentTarget;
+      if (formEl instanceof HTMLFormElement) {
+        formEl.querySelector<HTMLElement>('#entity-name-input')?.focus();
+      }
       return;
     }
     onsave({

@@ -252,8 +252,10 @@ export function createExtensionState() {
         }),
       );
       configuration = next;
-      await syncWithBackground();
-      notify('success', `Group "${group.name}" created.`);
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', `Group "${group.name}" created.`);
+      }
       return group;
     });
   }
@@ -264,15 +266,18 @@ export function createExtensionState() {
   ) {
     await runAction(async () => {
       configuration = await runConfigWrite(() => configService.updateGroup(groupId, patch));
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
+      reportSyncErrors(syncResult);
     });
   }
 
   async function deleteGroup(groupId: string) {
     await runAction(async () => {
       configuration = await runConfigWrite(() => configService.deleteGroup(groupId));
-      await syncWithBackground();
-      notify('success', 'Group deleted.');
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', 'Group deleted.');
+      }
     });
   }
 
@@ -284,8 +289,10 @@ export function createExtensionState() {
         }),
       );
       configuration = next;
-      await syncWithBackground();
-      notify('success', `Category "${category.name}" created.`);
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', `Category "${category.name}" created.`);
+      }
       return category;
     });
   }
@@ -299,7 +306,8 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.updateCategory(groupId, categoryId, patch),
       );
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
+      reportSyncErrors(syncResult);
     });
   }
 
@@ -308,8 +316,10 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.deleteCategory(groupId, categoryId),
       );
-      await syncWithBackground();
-      notify('success', 'Category deleted.');
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', 'Category deleted.');
+      }
     });
   }
 
@@ -343,9 +353,13 @@ export function createExtensionState() {
       const syncResult = await syncWithBackground();
 
       if (siteInput.enabled && !permissionGranted) {
+        const suffix =
+          syncResult.errors.length > 0
+            ? ` Rule sync also reported ${syncResult.errors.length} error(s): ${syncResult.errors[0]}`
+            : '';
         notify(
           'warning',
-          `Host permission was denied for ${site.sourceBaseUrl}. "${site.name}" was saved as disabled and is not active.`,
+          `Host permission was denied for ${site.sourceBaseUrl}. "${site.name}" was saved as disabled and is not active.${suffix}`,
         );
         return { saved: true, permissionGranted: false, site };
       }
@@ -451,8 +465,10 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.deleteSite(groupId, categoryId, siteId),
       );
-      await syncWithBackground();
-      notify('success', 'Site rule deleted.');
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', 'Site rule deleted.');
+      }
     });
   }
 

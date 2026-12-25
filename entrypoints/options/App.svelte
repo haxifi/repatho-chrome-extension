@@ -178,10 +178,10 @@
       confirmLabel: 'Delete Group',
       onConfirm: async () => {
         confirmDialog = { ...confirmDialog, open: false };
-        if (selectedTarget?.groupId === group.id) {
+        await ext.deleteGroup(group.id);
+        if (!ext.errorMessage && selectedTarget?.groupId === group.id) {
           selectedTarget = null;
         }
-        await ext.deleteGroup(group.id);
       },
     };
   }
@@ -194,10 +194,10 @@
       confirmLabel: 'Delete Category',
       onConfirm: async () => {
         confirmDialog = { ...confirmDialog, open: false };
-        if (selectedTarget?.categoryId === payload.category.id) {
+        await ext.deleteCategory(payload.groupId, payload.category.id);
+        if (!ext.errorMessage && selectedTarget?.categoryId === payload.category.id) {
           selectedTarget = null;
         }
-        await ext.deleteCategory(payload.groupId, payload.category.id);
       },
     };
   }
@@ -252,8 +252,10 @@
       confirmLabel: 'Delete Site',
       onConfirm: async () => {
         confirmDialog = { ...confirmDialog, open: false };
-        selectedTarget = null;
         await ext.deleteSite(groupId, categoryId, site.id);
+        if (!ext.errorMessage && selectedTarget?.siteId === site.id) {
+          selectedTarget = null;
+        }
       },
     };
   }

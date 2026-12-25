@@ -190,7 +190,8 @@ export function isValidQueryKey(key: unknown): key is string {
   if (typeof key !== 'string') return false;
   const trimmed = key.trim();
   if (trimmed.length === 0 || trimmed !== key) return false;
-  return !/[\s=&#?]/.test(key);
+  // eslint-disable-next-line no-control-regex
+  return !/[\x00-\x1F\x7F\s=&#?]/.test(key);
 }
 
 export function validateSite(site: RedirectSite): ValidationResult {

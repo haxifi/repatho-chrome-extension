@@ -169,11 +169,12 @@ describe('UrlValidator', () => {
           createQueryMapping('a#b', '3'),
           createQueryMapping('a?b', '4'),
           createQueryMapping('a b', '5'),
+          createQueryMapping('a\u0000b', '6'),
         ],
       });
       const siteRes = validateSite(site);
       expect(siteRes.valid).toBe(false);
-      expect(siteRes.issues.filter((i) => i.code === 'INVALID_QUERY_KEY')).toHaveLength(5);
+      expect(siteRes.issues.filter((i) => i.code === 'INVALID_QUERY_KEY')).toHaveLength(6);
 
       const cfg = createDefaultConfiguration();
       cfg.groups.push(createEmptyGroup({ name: 'G', sortOrder: Number.NaN }));
