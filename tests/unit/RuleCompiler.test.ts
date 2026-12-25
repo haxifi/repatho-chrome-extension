@@ -90,4 +90,14 @@ describe('RuleCompiler', () => {
     expect(computeRulePriority('/portal/v2')).toBeGreaterThan(computeRulePriority('/portal'));
     expect(computeRulePriority('/portal')).toBeGreaterThan(computeRulePriority(undefined));
   });
+
+  it('escapes IPv6 loopback host brackets properly in regexFilter', () => {
+    const regex = new RegExp(
+      buildExactOriginRegexFilter('http://[::1]:8080', '/api'),
+    );
+
+    expect(regex.test('http://[::1]:8080/api/v1')).toBe(true);
+    expect(regex.test('http://[::1]:8080/apiv1')).toBe(false);
+    expect(regex.test('http://[::1]:9090/api/v1')).toBe(false);
+  });
 });

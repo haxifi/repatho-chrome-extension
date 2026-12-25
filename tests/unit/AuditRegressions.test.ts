@@ -128,4 +128,17 @@ describe('Audit Regression Unit Tests', () => {
     expect(isPlainObject(new Date())).toBe(false);
     expect(isPlainObject({})).toBe(true);
   });
+
+  it('rejects backslashes in matchPathPrefix to prevent silently non-matching DNR rules', () => {
+    const site = createEmptySite({
+      name: 'Backslash Prefix',
+      sourceBaseUrl: 'https://example.com',
+      targetBaseUrl: 'http://localhost:3000',
+      matchPathPrefix: '/app\\admin',
+    });
+
+    const validation = validateSite(site);
+    expect(validation.valid).toBe(false);
+    expect(validation.issues.some((i) => i.code === 'PATH_PREFIX_BACKSLASH')).toBe(true);
+  });
 });
