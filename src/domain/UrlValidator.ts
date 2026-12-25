@@ -157,6 +157,14 @@ export function validateAndNormalizePathPrefix(raw?: string): ParsePathPrefixRes
     };
   }
 
+  if (raw.includes('\\')) {
+    return {
+      ok: false,
+      code: 'PATH_PREFIX_BACKSLASH',
+      error: 'Path prefix must use forward slashes ("/") instead of backslashes ("\\").',
+    };
+  }
+
   if (raw.includes('//')) {
     return {
       ok: false,
