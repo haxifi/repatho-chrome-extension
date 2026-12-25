@@ -27,6 +27,10 @@
     const disconnectExt = ext.connect();
     const disconnectTheme = theme.connect();
     return () => {
+      if (themeAnnouncementTimer !== null) {
+        clearTimeout(themeAnnouncementTimer);
+        themeAnnouncementTimer = null;
+      }
       disconnectExt();
       disconnectTheme();
     };
@@ -494,9 +498,17 @@
     {#if ext.errorMessage}
       <div
         role="alert"
-        class="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-xs text-[var(--status-danger-text)]"
+        class="flex items-center justify-between rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-xs text-[var(--status-danger-text)]"
       >
-        {ext.errorMessage}
+        <span class="min-w-0 break-words">{ext.errorMessage}</span>
+        <button
+          type="button"
+          aria-label="Dismiss error"
+          class="ml-4 shrink-0 cursor-pointer rounded px-1 font-semibold opacity-75 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          onclick={ext.clearError}
+        >
+          ×
+        </button>
       </div>
     {/if}
 

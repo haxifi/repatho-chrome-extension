@@ -19,6 +19,7 @@
   let rawImportText = $state('');
   let confirmOverwrite = $state(false);
   let copiedExport = $state(false);
+  let copyExportError = $state<string | null>(null);
   let fileReadError = $state<string | null>(null);
   let copiedExportTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -34,6 +35,7 @@
       rawImportText = '';
       confirmOverwrite = false;
       copiedExport = false;
+      copyExportError = null;
       fileReadError = null;
       clearCopyTimer();
     }
@@ -91,6 +93,7 @@
 
   async function copyExport() {
     clearCopyTimer();
+    copyExportError = null;
     try {
       await navigator.clipboard.writeText(exportJson());
       copiedExport = true;
@@ -100,6 +103,7 @@
       }, 2000);
     } catch {
       copiedExport = false;
+      copyExportError = 'Could not copy JSON to clipboard.';
     }
   }
 
@@ -152,7 +156,7 @@
         </h2>
         <button
           type="button"
-          class="cursor-pointer rounded-md px-2.5 py-1 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          class="cursor-pointer rounded-md px-2.5 py-1 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           onclick={onclose}
         >
           Close
@@ -184,6 +188,9 @@
               {copiedExport ? 'Copied JSON!' : 'Copy JSON to Clipboard'}
             </button>
           </div>
+          {#if copyExportError}
+            <p role="alert" class="mt-2 text-xs text-[var(--status-danger-text)]">{copyExportError}</p>
+          {/if}
         </div>
 
         <!-- Import -->
@@ -238,7 +245,9 @@
           {#if parsedResult && !parsedResult.valid}
             <div
               id="import-validation-errors"
-              class="mt-3 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-3"
+              role="status"
+              aria-live="polite"
+              class="mt-3 max-h-40 overflow-y-auto rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-3"
             >
               <p class="text-xs font-semibold text-[var(--status-danger-text)]">Import validation failed:</p>
               <ul class="mt-1 list-disc space-y-0.5 pl-4 text-xs text-[var(--status-danger-text)]">
@@ -275,7 +284,7 @@
                 type="button"
                 disabled={!confirmOverwrite}
                 data-testid="apply-import-btn"
-                class="cursor-pointer rounded-lg bg-[var(--status-success-solid)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--status-success-solid-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                class="cursor-pointer rounded-lg bg-[var(--status-success-solid)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--status-success-solid-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-40"
                 onclick={handleApplyImport}
               >
                 Replace Configuration &amp; Sync Rules
