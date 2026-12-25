@@ -152,6 +152,35 @@ describe('UrlValidator', () => {
         ok: false,
         code: 'PATH_PREFIX_DOT_SEGMENT',
       });
+      expect(validateAndNormalizePathPrefix('/app\\admin')).toMatchObject({
+        ok: false,
+        code: 'PATH_PREFIX_BACKSLASH',
+      });
+    });
+
+    it('rejects non-finite sortOrder and forbidden query key characters', () => {
+      const site = createEmptySite({
+        name: 'Bad Key Chars',
+        sourceBaseUrl: 'https://remote.example.com',
+        targetBaseUrl: 'http://localhost:8080',
+        queryMappings: [
+          createQueryMapping('a=b', '1'),
+          createQueryMapping('a&b', '2'),
+          createQueryMapping('a#b', '3'),
+          createQueryMapping('a?b', '4'),
+          createQueryMapping('a b', '5'),
+          createQueryMapping('a\u0000b', '6'),
+        ],
+      });
+      const siteRes = validateSite(site);
+      expect(siteRes.valid).toBe(false);
+      expect(siteRes.issues.filter((i) => i.code === 'INVALID_QUERY_KEY')).toHaveLength(6);
+
+      const cfg = createDefaultConfiguration();
+      cfg.groups.push(createEmptyGroup({ name: 'G', sortOrder: Number.NaN }));
+      expect(validateConfiguration(cfg).issues.some((i) => i.code === 'INVALID_SORT_ORDER')).toBe(
+        true,
+      );
     });
   });
 

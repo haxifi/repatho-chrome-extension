@@ -40,7 +40,7 @@
         </div>
         <button
           type="button"
-          class="cursor-pointer rounded-md px-2.5 py-1 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          class="cursor-pointer rounded-md px-2.5 py-1 text-sm text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           onclick={onclose}
         >
           Close

@@ -20,8 +20,16 @@
     (ext.diagnostics?.conflicts ?? []).filter((c) => c.code !== 'CHAIN_WARNING'),
   );
 
+  let openOptionsError = $state<string | null>(null);
+
   async function openOptions() {
-    await chrome.runtime.openOptionsPage();
+    openOptionsError = null;
+    try {
+      await chrome.runtime.openOptionsPage();
+    } catch (err) {
+      openOptionsError =
+        err instanceof Error ? err.message : 'Unable to open the Options page.';
+    }
   }
 </script>
 
@@ -152,6 +160,14 @@
       </section>
 
       <!-- Options Shortcut -->
+      {#if openOptionsError}
+        <div
+          role="alert"
+          class="break-words rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text)]"
+        >
+          {openOptionsError}
+        </div>
+      {/if}
       <button
         type="button"
         data-testid="open-options-btn"

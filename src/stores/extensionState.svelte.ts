@@ -64,6 +64,7 @@ export function createExtensionState() {
   let statusTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingLocalWriteCount = 0;
   let diagnosticsVersion = 0;
+  let configLoadVersion = 0;
 
   const effectiveSites = $derived<EffectiveSiteEntry[]>(
     listSitesWithEffectiveState(configuration),
@@ -101,6 +102,19 @@ export function createExtensionState() {
     statusNotice = null;
   }
 
+  function clearError() {
+    errorMessage = null;
+  }
+
+  function reportSyncErrors(syncResult: RuleSyncResult): boolean {
+    if (syncResult.errors.length === 0) return false;
+    notify(
+      'warning',
+      `Rule sync completed with ${syncResult.errors.length} error(s): ${syncResult.errors[0]}`,
+    );
+    return true;
+  }
+
   async function runAction<T>(task: () => Promise<T>): Promise<T | undefined> {
     errorMessage = null;
     try {
@@ -113,6 +127,7 @@ export function createExtensionState() {
 
   async function runConfigWrite<T>(task: () => Promise<T>): Promise<T> {
     pendingLocalWriteCount++;
+    configLoadVersion++;
     try {
       return await task();
     } finally {
@@ -186,9 +201,12 @@ export function createExtensionState() {
   async function loadAll() {
     loading = true;
     errorMessage = null;
+    const version = ++configLoadVersion;
     try {
       const loadResult = await configService.initializeIfEmpty();
-      configuration = loadResult.configuration;
+      if (version === configLoadVersion) {
+        configuration = loadResult.configuration;
+      }
       corruptedBackup = await storageRepo.getCorruptedBackup();
       await Promise.all([refreshPermissions(), refreshDiagnostics()]);
     } catch (err) {
@@ -204,8 +222,10 @@ export function createExtensionState() {
 
   async function setGlobalEnabled(enabled: boolean) {
     await runAction(async () => {
+      configLoadVersion++;
       configuration = await runConfigWrite(() => configService.updateSettings({ enabled }));
       const syncResult = await syncWithBackground();
+      if (reportSyncErrors(syncResult)) return;
       notify(
         'success',
         enabled
@@ -232,8 +252,10 @@ export function createExtensionState() {
         }),
       );
       configuration = next;
-      await syncWithBackground();
-      notify('success', `Group "${group.name}" created.`);
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', `Group "${group.name}" created.`);
+      }
       return group;
     });
   }
@@ -244,15 +266,18 @@ export function createExtensionState() {
   ) {
     await runAction(async () => {
       configuration = await runConfigWrite(() => configService.updateGroup(groupId, patch));
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
+      reportSyncErrors(syncResult);
     });
   }
 
   async function deleteGroup(groupId: string) {
     await runAction(async () => {
       configuration = await runConfigWrite(() => configService.deleteGroup(groupId));
-      await syncWithBackground();
-      notify('success', 'Group deleted.');
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', 'Group deleted.');
+      }
     });
   }
 
@@ -264,8 +289,10 @@ export function createExtensionState() {
         }),
       );
       configuration = next;
-      await syncWithBackground();
-      notify('success', `Category "${category.name}" created.`);
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', `Category "${category.name}" created.`);
+      }
       return category;
     });
   }
@@ -279,7 +306,8 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.updateCategory(groupId, categoryId, patch),
       );
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
+      reportSyncErrors(syncResult);
     });
   }
 
@@ -288,8 +316,10 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.deleteCategory(groupId, categoryId),
       );
-      await syncWithBackground();
-      notify('success', 'Category deleted.');
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', 'Category deleted.');
+      }
     });
   }
 
@@ -323,11 +353,19 @@ export function createExtensionState() {
       const syncResult = await syncWithBackground();
 
       if (siteInput.enabled && !permissionGranted) {
+        const suffix =
+          syncResult.errors.length > 0
+            ? ` Rule sync also reported ${syncResult.errors.length} error(s): ${syncResult.errors[0]}`
+            : '';
         notify(
           'warning',
-          `Host permission was denied for ${site.sourceBaseUrl}. "${site.name}" was saved as disabled and is not active.`,
+          `Host permission was denied for ${site.sourceBaseUrl}. "${site.name}" was saved as disabled and is not active.${suffix}`,
         );
         return { saved: true, permissionGranted: false, site };
+      }
+
+      if (reportSyncErrors(syncResult)) {
+        return { saved: true, permissionGranted, site };
       }
 
       if (
@@ -380,7 +418,8 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.setSiteEnabled(groupId, categoryId, site.id, enabled),
       );
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
+      if (reportSyncErrors(syncResult)) return true;
       notify('success', enabled ? `Enabled "${site.name}".` : `Paused "${site.name}".`);
       return true;
     });
@@ -391,9 +430,11 @@ export function createExtensionState() {
     const result = await runAction(async () => {
       const granted = await permissionService.requestOriginPermission(site.sourceBaseUrl);
       await refreshPermissions();
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
       if (granted) {
-        notify('success', `Host permission granted for ${site.sourceBaseUrl}.`);
+        if (!reportSyncErrors(syncResult)) {
+          notify('success', `Host permission granted for ${site.sourceBaseUrl}.`);
+        }
       } else {
         notify('warning', `Host permission denied for ${site.sourceBaseUrl}.`);
       }
@@ -406,9 +447,11 @@ export function createExtensionState() {
     const result = await runAction(async () => {
       const removed = await permissionService.removeOriginPattern(originPattern);
       await refreshPermissions();
-      await syncWithBackground();
+      const syncResult = await syncWithBackground();
       if (removed) {
-        notify('success', `Revoked host permission for ${originPattern}.`);
+        if (!reportSyncErrors(syncResult)) {
+          notify('success', `Revoked host permission for ${originPattern}.`);
+        }
       } else {
         notify('warning', `Could not revoke host permission for ${originPattern}.`);
       }
@@ -422,8 +465,10 @@ export function createExtensionState() {
       configuration = await runConfigWrite(() =>
         configService.deleteSite(groupId, categoryId, siteId),
       );
-      await syncWithBackground();
-      notify('success', 'Site rule deleted.');
+      const syncResult = await syncWithBackground();
+      if (!reportSyncErrors(syncResult)) {
+        notify('success', 'Site rule deleted.');
+      }
     });
   }
 
@@ -441,6 +486,7 @@ export function createExtensionState() {
         configService.applyImportedConfiguration(imported),
       );
       const syncResult = await syncWithBackground();
+      if (reportSyncErrors(syncResult)) return;
       if (syncResult.skippedNoPermissionSiteIds.length > 0) {
         notify(
           'warning',
@@ -478,9 +524,11 @@ export function createExtensionState() {
           nextRaw !== undefined &&
           canonicalJsonStringify(nextRaw) === canonicalJsonStringify(configuration);
         if (pendingLocalWriteCount === 0 && !matchesCurrentState) {
+          const version = ++configLoadVersion;
           void configService
             .load()
             .then(async (res) => {
+              if (version !== configLoadVersion) return;
               configuration = res.configuration;
               corruptedBackup = await storageRepo.getCorruptedBackup();
               await refreshDiagnostics();
@@ -565,6 +613,7 @@ export function createExtensionState() {
     connect,
     loadAll,
     clearNotice,
+    clearError,
     hasPermissionForSite,
     setGlobalEnabled,
     setShowNotifications,

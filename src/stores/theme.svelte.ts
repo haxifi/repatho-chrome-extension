@@ -113,6 +113,7 @@ export function createThemeState(storageOverride?: ThemeStorageAreaLike) {
       if (areaName !== 'local') return;
       const change = changes[STORAGE_KEYS.THEME];
       if (!change) return;
+      explicitUserChange = true;
       const next = normalizeTheme(change.newValue) ?? DEFAULT_THEME;
       theme = next;
       applyDocumentTheme(next);
@@ -121,6 +122,7 @@ export function createThemeState(storageOverride?: ThemeStorageAreaLike) {
 
     const handleWindowStorage = (event: StorageEvent) => {
       if (event.key !== null && event.key !== THEME_LOCAL_STORAGE_KEY) return;
+      explicitUserChange = true;
       const next = normalizeTheme(event.newValue) ?? DEFAULT_THEME;
       theme = next;
       applyDocumentTheme(next);

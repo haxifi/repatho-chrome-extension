@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectConflicts } from '@/src/domain/ConflictDetector';
+import { detectConflicts, indexConflictsBySiteId } from '@/src/domain/ConflictDetector';
 import { createEmptySite } from '@/src/domain/models/defaults';
 
 describe('ConflictDetector', () => {
@@ -114,5 +114,25 @@ describe('ConflictDetector', () => {
     const result = detectConflicts([siteNoPrefix, siteSlashPrefix]);
     expect(result.blockedSiteIds.has('site-root-slash')).toBe(true);
     expect(result.conflicts.some((c) => c.code === 'DUPLICATE_SOURCE')).toBe(true);
+
+    const indexed = indexConflictsBySiteId(
+      new Set(['site-root-none', 'site-root-slash']),
+      result.conflicts,
+    );
+    expect(indexed.has('site-root-none')).toBe(false);
+    expect(indexed.get('site-root-slash')?.some((c) => c.code === 'DUPLICATE_SOURCE')).toBe(true);
+  });
+
+  it('blocks self-redirecting rules even when supplied with default port differences', () => {
+    const selfSite = createEmptySite({
+      id: 'self-1',
+      name: 'Self Redirect',
+      sourceBaseUrl: 'https://app.example.com:443',
+      targetBaseUrl: 'https://app.example.com',
+    });
+
+    const result = detectConflicts([selfSite]);
+    expect(result.blockedSiteIds.has('self-1')).toBe(true);
+    expect(result.conflicts.some((c) => c.code === 'SELF_REDIRECT')).toBe(true);
   });
 });

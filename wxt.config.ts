@@ -25,4 +25,15 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss()],
   }),
+  hooks: {
+    // Keep Chrome Web Store marketing images in public/google-store/ out of the runtime extension bundle & ZIP.
+    'build:publicAssets': (_wxt, files) => {
+      for (let i = files.length - 1; i >= 0; i--) {
+        const dest = files[i]?.relativeDest.replace(/\\/g, '/');
+        if (dest?.startsWith('google-store/')) {
+          files.splice(i, 1);
+        }
+      }
+    },
+  },
 });

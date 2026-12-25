@@ -13,7 +13,7 @@ Implemented in [`src/infrastructure/storage/ChromeStorageRepository.ts`](../src/
 
 ## 2. Write Deduplication & Corrupted Recovery
 
-- **Write Avoidance**: `ChromeStorageRepository.save()` validates with `assertValidConfiguration()` and skips `chrome.storage.local.set()` if serialized JSON matches either the last saved snapshot or the current stored entry.
+- **Write Avoidance**: `ChromeStorageRepository.save()` validates with `assertValidConfiguration()` and skips `chrome.storage.local.set()` if canonicalized JSON (`canonicalJsonStringify`) matches the current stored entry.
 - **Safe Recovery**: If `urm_config` fails schema or domain validation, `load()` preserves the raw payload under `urm_corrupted_backup` without overwriting `urm_config`, returns a safe empty default for runtime operation, and surfaces a **Download Backup / Dismiss** recovery banner in Options (plus diagnostic alert in Popup).
 
 ## 3. Schema Versioning & Migrations

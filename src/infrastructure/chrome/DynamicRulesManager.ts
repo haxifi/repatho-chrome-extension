@@ -209,37 +209,6 @@ export class DynamicRulesManager {
     const maxDynamicRules = this.dnr.MAX_NUMBER_OF_DYNAMIC_RULES ?? 5000;
     const maxRegexRules = this.dnr.MAX_NUMBER_OF_REGEX_RULES ?? 1000;
 
-    if (permittedRules.length > maxDynamicRules) {
-      errors.push(
-        `Compiled rule count (${permittedRules.length}) exceeds Chrome dynamic rule limit (${maxDynamicRules}).`,
-      );
-      return {
-        appliedRuleCount: 0,
-        addedRuleIds: [],
-        removedRuleIds: [],
-        skippedNoPermissionSiteIds,
-        conflicts: compilation.conflicts,
-        errors,
-      };
-    }
-
-    if (permittedRules.length > maxRegexRules) {
-      errors.push(
-        `Compiled regex rule count (${permittedRules.length}) exceeds Chrome regex rule limit (${maxRegexRules}).`,
-      );
-      return {
-        appliedRuleCount: 0,
-        addedRuleIds: [],
-        removedRuleIds: [],
-        skippedNoPermissionSiteIds,
-        conflicts: compilation.conflicts,
-        errors,
-      };
-    }
-
-    const desiredChromeRules = permittedRules.map(toChromeDnrRule);
-    const desiredById = new Map(desiredChromeRules.map((r) => [r.id, r]));
-
     let existingRules: chrome.declarativeNetRequest.Rule[];
     let trackedManagedIds: number[];
     try {
@@ -262,12 +231,42 @@ export class DynamicRulesManager {
     }
 
     const trackedSet = new Set(trackedManagedIds);
+    const desiredChromeRules = permittedRules.map(toChromeDnrRule);
+    const desiredById = new Map(desiredChromeRules.map((r) => [r.id, r]));
     const desiredIdSet = new Set(desiredChromeRules.map((r) => r.id));
     // Only manage rules tracked by this extension or matching compiled deterministic IDs.
     const existingManagedRules = existingRules.filter(
       (r) => trackedSet.has(r.id) || desiredIdSet.has(r.id),
     );
     const existingById = new Map(existingManagedRules.map((r) => [r.id, r]));
+
+    if (permittedRules.length > maxDynamicRules) {
+      errors.push(
+        `Compiled rule count (${permittedRules.length}) exceeds Chrome dynamic rule limit (${maxDynamicRules}).`,
+      );
+      return {
+        appliedRuleCount: existingManagedRules.length,
+        addedRuleIds: [],
+        removedRuleIds: [],
+        skippedNoPermissionSiteIds,
+        conflicts: compilation.conflicts,
+        errors,
+      };
+    }
+
+    if (permittedRules.length > maxRegexRules) {
+      errors.push(
+        `Compiled regex rule count (${permittedRules.length}) exceeds Chrome regex rule limit (${maxRegexRules}).`,
+      );
+      return {
+        appliedRuleCount: existingManagedRules.length,
+        addedRuleIds: [],
+        removedRuleIds: [],
+        skippedNoPermissionSiteIds,
+        conflicts: compilation.conflicts,
+        errors,
+      };
+    }
 
     const removeRuleIds: number[] = [];
     const addRules: chrome.declarativeNetRequest.Rule[] = [];
