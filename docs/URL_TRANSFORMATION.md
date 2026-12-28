@@ -20,6 +20,7 @@ Implemented in [`src/domain/UrlValidator.ts`](../src/domain/UrlValidator.ts), [`
 3. `matchesPathPrefix(parsedCandidate.pathname, site.matchPathPrefix)`:
    - Empty/`/` matches any path starting with `/`.
    - `/app` matches `/app`, `/app/`, and `/app/login`, and **rejects** `/application/login`.
+   - Path prefixes reject non-ASCII/control characters, whitespace, `?`, `#`, empty segments (`//`), dot segments (`.` / `..`), and backslashes (`\`).
 
 ## 3. Path, Query & Hash Transformation
 
@@ -33,7 +34,8 @@ Implemented in [`src/domain/UrlValidator.ts`](../src/domain/UrlValidator.ts), [`
   - Replaces matching keys with static configured values **only if the key already exists** (`replaceOnly: true` semantics).
   - Never injects missing configured parameters.
   - Preserves unrelated dynamic query parameters (including authentication tickets) and unrelated duplicate parameters in their original order.
-  - **Duplicate Mapped Key Behavior (Verified against Chromium)**: When a mapped key appears multiple times in the source URL (e.g., `?environment=dev&environment=prod`), Chrome `declarativeNetRequest` `addOrReplaceParams` with `replaceOnly: true` replaces **only the first occurrence** (`?environment=local&environment=prod`) and preserves subsequent occurrences. `transformSearchParams()` implements this exact deterministic rule so the Test URL Simulator matches live Chrome redirects verbatim.
+  - **Raw Encoding & Malformed Percent-Encoding Resilience**: `transformRawSearch()` preserves untouched `%20` vs `+` encodings and valueless flags (`?flag`), replaces mapped valueless flags cleanly, supports empty replacement values, and handles malformed percent sequences without throwing.
+  - **Duplicate Mapped Key Behavior (Verified against Chromium)**: When a mapped key appears multiple times in the source URL (e.g., `?environment=dev&environment=prod`), Chrome `declarativeNetRequest` `addOrReplaceParams` with `replaceOnly: true` replaces **only the first occurrence** (`?environment=local&environment=prod`) and preserves subsequent occurrences. `transformRawSearch()` (and `transformSearchParams()`) implement this exact deterministic rule so the Test URL Simulator matches live Chrome redirects verbatim.
 
 ## 4. Redirect Loop & Conflict Detection
 

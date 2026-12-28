@@ -1,8 +1,8 @@
 # Privacy Policy — Repatho
 
-*Last updated: 2026-12-18*
+*Last updated: 2026-12-25*
 
-**Repatho – Every URL, your destination.** is a Chrome Manifest V3 extension that operates locally inside your web browser. This Privacy Policy covers the Repatho Chrome extension and its static informational website (`https://repatho.haxifi.workers.dev/`).
+**Repatho (Every URL, your destination.)** is a Chrome Manifest V3 extension that operates locally inside your web browser. This Privacy Policy covers the Repatho Chrome extension and its static informational website (`https://repatho.haxifi.workers.dev/`).
 
 ## 1. Information Repatho Accesses
 
@@ -58,6 +58,7 @@ Donations do not affect how the extension operates or how user data is processed
 - Repatho includes optional donation links pointing directly to **PayPal** (`https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86`) in the extension Options toolbar and on this website.
 - Clicking a donation link is strictly user-initiated and opens PayPal's external website in your browser. Repatho's extension code does not process payment information directly and does not transmit extension rules, URLs, or storage values to PayPal.
 - If you choose to interact with PayPal or complete a donation, any personal, billing, or payment information you submit is collected and processed directly by PayPal under PayPal's own Privacy Statement and terms (donations are therefore not represented as anonymous).
+- **Source Repository Link**: The Options toolbar and this website also include optional external links to the official GitHub repository (`https://github.com/haxifi/repatho-chrome-extension`). Clicking them is strictly user-initiated and transmits no extension rules, URLs, or storage data.
 
 ## 6. Deleting Your Data & Managing Permissions
 

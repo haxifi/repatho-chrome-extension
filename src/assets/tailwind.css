@@ -299,11 +299,6 @@ body {
   box-shadow: 0 0 0 3px var(--focus-ring-soft);
 }
 
-.repatho-btn-primary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--focus-ring-soft);
-}
-
 .repatho-btn-secondary {
   background-color: var(--bg-control);
   color: var(--text-secondary);

@@ -20,8 +20,8 @@ RedirectConfiguration (schemaVersion, settings, groups[])
 | `ExtensionSettings` | `enabled`, `showNotifications` | Booleans controlling global rule activation and in-app status notices |
 | `RedirectGroup` | `id`, `name`, `description?`, `enabled`, `sortOrder`, `categories` | Non-empty `id` and trimmed `name`; finite `sortOrder` |
 | `RedirectCategory` | `id`, `name`, `enabled`, `sortOrder`, `sites` | Non-empty `id` and trimmed `name`; finite `sortOrder` |
-| `RedirectSite` | `id`, `name`, `enabled`, `sortOrder`, `sourceBaseUrl`, `targetBaseUrl`, `matchPathPrefix?`, `queryMappings`, `queryRemovals` | Valid HTTP/HTTPS origin-only URLs; `sourceBaseUrl !== targetBaseUrl` after normalization; optional segment-boundary prefix |
-| `QueryParameterMapping` | `id`, `key`, `value` | Unique `id`; unique trimmed non-empty `key` (no whitespace, `=`, `&`, `#`, `?`); cannot overlap `queryRemovals` |
+| `RedirectSite` | `id`, `name`, `enabled`, `sortOrder`, `sourceBaseUrl`, `targetBaseUrl`, `matchPathPrefix?`, `queryMappings`, `queryRemovals` | Valid HTTP/HTTPS origin-only URLs; `sourceBaseUrl !== targetBaseUrl` after normalization; optional ASCII forward-slash segment-boundary prefix |
+| `QueryParameterMapping` | `id`, `key`, `value` | Unique `id`; unique trimmed non-empty `key` (no control characters, whitespace, `=`, `&`, `#`, `?`); cannot overlap `queryRemovals` |
 
 ## Identity & Stability
 
@@ -29,9 +29,9 @@ RedirectConfiguration (schemaVersion, settings, groups[])
 - Array indices are **never** used as identifiers.
 - Deterministic Chrome DNR rule IDs are derived from `RedirectSite.id` via FNV-1a hashing in `RuleCompiler` and are never persisted inside the domain model.
 
-## Hierarchical Activation (`HierarchyService`)
+## Hierarchical Activation (`Hierarchy` / `HierarchyService`)
 
-Defined in [`src/application/HierarchyService.ts`](../src/application/HierarchyService.ts):
+Defined in pure domain module [`src/domain/Hierarchy.ts`](../src/domain/Hierarchy.ts) and re-exposed via the thin facade [`src/application/HierarchyService.ts`](../src/application/HierarchyService.ts):
 
 ```ts
 effectiveEnabled =

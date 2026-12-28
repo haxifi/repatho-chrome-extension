@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type {
     QueryParameterMapping,
     RedirectCategory,
@@ -132,10 +132,18 @@
     oncancel();
   }
 
-  function handleSubmit(event: SubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     showAllValidation = true;
-    if (!validation.valid) return;
+    if (!validation.valid) {
+      await tick();
+      const formEl = event.currentTarget;
+      if (formEl instanceof HTMLFormElement) {
+        const firstInvalid = formEl.querySelector<HTMLElement>('[aria-invalid="true"]');
+        firstInvalid?.focus();
+      }
+      return;
+    }
     onsave(draftSite);
   }
 </script>
@@ -201,7 +209,7 @@
         <button
           type="button"
           data-testid="grant-permission-btn"
-          class="cursor-pointer rounded-lg bg-[var(--status-warning-solid)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--status-warning-solid-hover)]"
+          class="cursor-pointer rounded-lg bg-[var(--status-warning-solid)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--status-warning-solid-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           onclick={() => onrequestpermission(draftSite)}
         >
           Grant Permission
@@ -260,7 +268,7 @@
             data-testid="source-url-input"
             placeholder="https://app-dev.example.com"
             aria-invalid={(showAllValidation || sourceBaseUrl.length > 0) && issuesForField('sourceBaseUrl').length > 0 ? 'true' : undefined}
-            aria-describedby={(showAllValidation || sourceBaseUrl.length > 0) && issuesForField('sourceBaseUrl').length > 0 ? 'source-base-url-errors' : 'source-base-url-help'}
+            aria-describedby={(showAllValidation || sourceBaseUrl.length > 0) && issuesForField('sourceBaseUrl').length > 0 ? 'source-base-url-help source-base-url-errors' : 'source-base-url-help'}
             class="repatho-input mt-1.5 block w-full rounded-lg px-3 py-2 font-mono text-sm"
           />
           <p id="source-base-url-help" class="mt-1.5 text-xs text-[var(--text-muted)]">
@@ -286,7 +294,7 @@
             data-testid="target-url-input"
             placeholder="http://localhost:8081"
             aria-invalid={(showAllValidation || targetBaseUrl.length > 0) && issuesForField('targetBaseUrl').length > 0 ? 'true' : undefined}
-            aria-describedby={(showAllValidation || targetBaseUrl.length > 0) && issuesForField('targetBaseUrl').length > 0 ? 'target-base-url-errors' : 'target-base-url-help'}
+            aria-describedby={(showAllValidation || targetBaseUrl.length > 0) && issuesForField('targetBaseUrl').length > 0 ? 'target-base-url-help target-base-url-errors' : 'target-base-url-help'}
             class="repatho-input mt-1.5 block w-full rounded-lg px-3 py-2 font-mono text-sm"
           />
           <p id="target-base-url-help" class="mt-1.5 text-xs text-[var(--text-muted)]">
@@ -312,7 +320,7 @@
             data-testid="path-prefix-input"
             placeholder="/app"
             aria-invalid={(showAllValidation || matchPathPrefix.length > 0) && issuesForField('matchPathPrefix').length > 0 ? 'true' : undefined}
-            aria-describedby={(showAllValidation || matchPathPrefix.length > 0) && issuesForField('matchPathPrefix').length > 0 ? 'match-path-prefix-errors' : 'match-path-prefix-help'}
+            aria-describedby={(showAllValidation || matchPathPrefix.length > 0) && issuesForField('matchPathPrefix').length > 0 ? 'match-path-prefix-help match-path-prefix-errors' : 'match-path-prefix-help'}
             class="repatho-input mt-1.5 block w-full rounded-lg px-3 py-2 font-mono text-sm"
           />
           <p id="match-path-prefix-help" class="mt-1.5 text-xs text-[var(--text-muted)]">
@@ -359,7 +367,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-[var(--border-subtle)]">
-                {#each queryMappings as mapping, idx (`${idx}-${mapping.id}`)}
+                {#each queryMappings as mapping, idx (mapping.id)}
                   <tr>
                     <td class="p-2">
                       <input
@@ -402,9 +410,13 @@
           </p>
         {/if}
 
-        {#each issuesForField('queryMappings') as issue, i (`${i}-${issue.code}-${issue.message}`)}
-          <p class="mt-2 text-xs text-[var(--status-danger-text)]">{issue.message}</p>
-        {/each}
+        {#if issuesForField('queryMappings').length > 0}
+          <div id="query-mappings-errors" role="alert">
+            {#each issuesForField('queryMappings') as issue, i (`${i}-${issue.code}-${issue.message}`)}
+              <p class="mt-2 text-xs text-[var(--status-danger-text)]">{issue.message}</p>
+            {/each}
+          </div>
+        {/if}
       </div>
 
       <!-- Query Parameter Removals -->
@@ -457,9 +469,13 @@
           </div>
         {/if}
 
-        {#each issuesForField('queryRemovals') as issue, i (`${i}-${issue.code}-${issue.message}`)}
-          <p class="mt-2 text-xs text-[var(--status-danger-text)]">{issue.message}</p>
-        {/each}
+        {#if issuesForField('queryRemovals').length > 0}
+          <div id="query-removals-errors" role="alert">
+            {#each issuesForField('queryRemovals') as issue, i (`${i}-${issue.code}-${issue.message}`)}
+              <p class="mt-2 text-xs text-[var(--status-danger-text)]">{issue.message}</p>
+            {/each}
+          </div>
+        {/if}
       </div>
 
       <div class="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">

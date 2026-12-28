@@ -10,6 +10,7 @@
   let testInput = $state('');
   let result = $state<TestUrlMatchResult | null>(null);
   let copied = $state(false);
+  let copyError = $state<string | null>(null);
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   function clearCopyTimer() {
@@ -33,12 +34,14 @@
     }
     result = await simulate(raw);
     copied = false;
+    copyError = null;
   }
 
   async function copyOutput() {
     const output = result?.transformResult.transformedUrl;
     if (!output) return;
     clearCopyTimer();
+    copyError = null;
     try {
       await navigator.clipboard.writeText(output);
       copied = true;
@@ -48,6 +51,7 @@
       }, 2000);
     } catch {
       copied = false;
+      copyError = 'Could not copy output URL to clipboard.';
     }
   }
 </script>
@@ -91,7 +95,10 @@
               <span class="truncate font-semibold text-[var(--text-primary)]">Matched: {result.matchedSiteName}</span>
               <span
                 class={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-                  result.effectiveEnabled && result.hasPermission && !result.blockedByConflict
+                  result.effectiveEnabled &&
+                  result.hasPermission &&
+                  !result.blockedByConflict &&
+                  result.transformResult.redirected
                     ? 'bg-[var(--status-success-bg)] text-[var(--status-success-text)]'
                     : result.effectiveEnabled && result.blockedByConflict
                       ? 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]'
@@ -104,7 +111,9 @@
                     ? `Blocked (${result.blockedByConflict.code === 'REDIRECT_LOOP' ? 'Loop' : 'Conflict'})`
                     : !result.hasPermission
                       ? 'Missing Host Permission'
-                      : 'Will Redirect'}
+                      : !result.transformResult.redirected
+                        ? 'No Change'
+                        : 'Will Redirect'}
               </span>
             </div>
             {#if result.transformResult.transformedUrl}
@@ -120,6 +129,12 @@
 
           {#if copied}
             <span class="sr-only" role="status">Output URL copied to clipboard.</span>
+          {/if}
+          {#if copyError}
+            <p role="alert" class="mt-2 text-[11px] text-[var(--status-danger-text)]">{copyError}</p>
+          {/if}
+          {#if !result.transformResult.redirected && result.transformResult.reason}
+            <p class="mt-2 break-words text-[11px] text-[var(--text-muted)]">{result.transformResult.reason}</p>
           {/if}
 
           <div class="mt-3 space-y-1.5 font-mono text-[11px]">

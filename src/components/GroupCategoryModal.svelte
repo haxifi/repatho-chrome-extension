@@ -51,6 +51,10 @@
     const trimmed = name.trim();
     if (!trimmed) {
       error = 'Name is required.';
+      const formEl = event.currentTarget;
+      if (formEl instanceof HTMLFormElement) {
+        formEl.querySelector<HTMLElement>('#entity-name-input')?.focus();
+      }
       return;
     }
     onsave({
@@ -95,7 +99,7 @@
             class="repatho-input mt-1.5 block w-full rounded-lg px-3 py-2 text-sm"
           />
           {#if error}
-            <p id="entity-name-error" class="mt-1 text-xs text-[var(--status-danger-text)]">{error}</p>
+            <p id="entity-name-error" role="alert" class="mt-1 text-xs text-[var(--status-danger-text)]">{error}</p>
           {/if}
         </div>
 

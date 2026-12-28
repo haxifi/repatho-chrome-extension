@@ -68,6 +68,8 @@
     else collapsedCategories.add(categoryId);
   }
 
+  const hasActiveSearch = $derived(searchQuery.trim().length > 0);
+
   const sortedGroups = $derived.by(() => {
     const q = searchQuery.trim().toLowerCase();
     const groups = [...configuration.groups].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -75,7 +77,9 @@
 
     return groups
       .map((group) => {
-        const groupMatch = group.name.toLowerCase().includes(q);
+        const groupMatch =
+          group.name.toLowerCase().includes(q) ||
+          (group.description?.toLowerCase().includes(q) ?? false);
         const filteredCategories = group.categories
           .map((cat) => {
             const catMatch = cat.name.toLowerCase().includes(q);
@@ -85,7 +89,8 @@
                 catMatch ||
                 site.name.toLowerCase().includes(q) ||
                 site.sourceBaseUrl.toLowerCase().includes(q) ||
-                site.targetBaseUrl.toLowerCase().includes(q),
+                site.targetBaseUrl.toLowerCase().includes(q) ||
+                (site.matchPathPrefix?.toLowerCase().includes(q) ?? false),
             );
             if (groupMatch || catMatch || filteredSites.length > 0) {
               return { ...cat, sites: filteredSites };
@@ -134,7 +139,7 @@
     }
 
     const conflicts = conflictsBySiteId.get(site.id) ?? [];
-    if (conflicts.some((c) => c.code === 'REDIRECT_LOOP' || c.code === 'DUPLICATE_SOURCE')) {
+    if (conflicts.some((c) => c.code !== 'CHAIN_WARNING')) {
       return {
         label: 'Blocked',
         tone: 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]',
@@ -226,7 +231,7 @@
     {:else}
       <ul class="space-y-2.5">
         {#each sortedGroups as group (group.id)}
-          {@const groupCollapsed = collapsedGroups.has(group.id)}
+          {@const groupCollapsed = !hasActiveSearch && collapsedGroups.has(group.id)}
           <li class="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]">
             <!-- Group Header -->
             <div class="flex items-center justify-between gap-2.5 px-3 py-2.5">
@@ -334,7 +339,7 @@
                 {:else}
                   <ul class="space-y-2">
                     {#each sortedCats as category (category.id)}
-                      {@const catCollapsed = collapsedCategories.has(category.id)}
+                      {@const catCollapsed = !hasActiveSearch && collapsedCategories.has(category.id)}
                       {@const catEffective = isCategoryEffectivelyEnabled(
                         configuration,
                         group,

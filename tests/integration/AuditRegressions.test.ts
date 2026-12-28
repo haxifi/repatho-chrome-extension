@@ -361,4 +361,52 @@ describe('Audit Regression Integration Tests', () => {
     expect(syncResult.appliedRuleCount).toBe(1);
     expect(diag.activeRuleCount).toBe(1);
   });
+
+  it('preserves accurate existing managed rule count when rule limit is exceeded', async () => {
+    const { configService, permissions, dnr, rulesManager } = buildFixture();
+    await permissions.request({ origins: ['https://a.example.com/*', 'https://b.example.com/*'] });
+
+    const cfg = createDefaultConfiguration();
+    cfg.groups.push(
+      createEmptyGroup({
+        id: 'g1',
+        name: 'G1',
+        categories: [
+          createEmptyCategory({
+            id: 'c1',
+            name: 'C1',
+            sites: [
+              createEmptySite({
+                id: 'site-1',
+                name: 'Site 1',
+                sourceBaseUrl: 'https://a.example.com',
+                targetBaseUrl: 'http://localhost:8080',
+              }),
+            ],
+          }),
+        ],
+      }),
+    );
+    await configService.save(cfg);
+
+    const initialSync = await rulesManager.sync(cfg);
+    expect(initialSync.appliedRuleCount).toBe(1);
+
+    // Add a second site and lower the regex rule limit below desired count
+    cfg.groups[0]!.categories[0]!.sites.push(
+      createEmptySite({
+        id: 'site-2',
+        name: 'Site 2',
+        sourceBaseUrl: 'https://b.example.com',
+        targetBaseUrl: 'http://localhost:8081',
+      }),
+    );
+    dnr.MAX_NUMBER_OF_REGEX_RULES = 1;
+
+    const limitedSync = await rulesManager.sync(cfg);
+    expect(limitedSync.errors[0]).toContain('exceeds Chrome regex rule limit');
+    // Existing single rule remains active in Chrome and must be reported accurately
+    expect(limitedSync.appliedRuleCount).toBe(1);
+    expect(dnr.rules).toHaveLength(1);
+  });
 });

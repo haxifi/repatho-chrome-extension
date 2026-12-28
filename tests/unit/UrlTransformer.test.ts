@@ -134,4 +134,26 @@ describe('UrlTransformer', () => {
       'http://localhost:8080/view?flag&empty=&spaced=hello%20world&plus=a+b&env=local#sec',
     );
   });
+
+  it('handles malformed percent-encoding, valueless mapped flags, and empty replacement values safely', () => {
+    const site = createEmptySite({
+      name: 'Edge Query Cases',
+      sourceBaseUrl: 'https://remote.example.com',
+      targetBaseUrl: 'http://localhost:8080',
+      queryMappings: [
+        createQueryMapping('flag', 'enabled'),
+        createQueryMapping('env', ''),
+      ],
+      queryRemovals: ['drop'],
+    });
+
+    const input =
+      'https://remote.example.com/path?bad=%E0%A4%A&flag&env=dev&drop=1&utf8=caf%C3%A9#frag-1';
+    const result = transformUrl(site, input);
+
+    expect(result.redirected).toBe(true);
+    expect(result.transformedUrl).toBe(
+      'http://localhost:8080/path?bad=%E0%A4%A&flag=enabled&env=&utf8=caf%C3%A9#frag-1',
+    );
+  });
 });

@@ -22,9 +22,10 @@ site/
 
 ## Shared Screenshot Strategy
 
-- The original PNG screenshots live once in `site/resources/screenshots/` with no duplicate copies elsewhere in the repository.
+- The original PNG screenshots live once in `site/resources/screenshots/` for the static website (`index.html`), while formatted 24-bit RGB (no-alpha) Chrome Web Store marketing exports are stored under `public/google-store/` and internal docs captures live under `docs/images/`.
 - Landing page visuals (`Screenshot-1.png` in Hero, `Screenshot-2.png` through `Screenshot-4.png` in the Showcase gallery) preserve native aspect ratios directly in static HTML/CSS.
-- Exact Chrome Web Store resize/padding/alpha requirements (`1280×800` / `640×400` and `440×280` 24-bit RGB without alpha) are tracked separately in `docs/audits/CHROME_WEB_STORE_PUBLICATION_READINESS.md` so the canonical originals are never altered or duplicated in Git.
+- `wxt.config.ts` excludes `public/google-store/` from `.output/chrome-mv3/` and the release ZIP via the `build:publicAssets` hook so store marketing assets never bloat the runtime extension package.
+- Exact Chrome Web Store resize/padding/alpha requirements (`1280×800` / `640×400` and `440×280` 24-bit RGB without alpha) are tracked in `docs/audits/CHROME_WEB_STORE_PUBLICATION_READINESS.md`.
 
 ## Local Preview (No Dependencies Required)
 

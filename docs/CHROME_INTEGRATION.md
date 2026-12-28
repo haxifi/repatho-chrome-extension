@@ -46,9 +46,9 @@ Each eligible, conflict-free, effectively active `RedirectSite` compiles into a 
 
 1. **Serialized Mutex Queue**: Concurrent calls to `sync()` execute strictly sequentially through a promise chain so storage edits and permission updates never interleave.
 2. **Permission Gate**: Rules whose `sourceOrigin` lacks granted host permission are excluded (`skippedNoPermissionSiteIds`) and never registered in Chrome.
-3. **Regex & Quota Verification**: Uses `chrome.declarativeNetRequest.isRegexSupported` (when present) and enforces `MAX_NUMBER_OF_DYNAMIC_RULES` and `MAX_NUMBER_OF_REGEX_RULES` (1,000).
+3. **Regex & Quota Verification**: Uses `chrome.declarativeNetRequest.isRegexSupported` (when present) and enforces `MAX_NUMBER_OF_DYNAMIC_RULES` and `MAX_NUMBER_OF_REGEX_RULES` (1,000), returning the existing managed rule count when a limit error aborts updates.
 4. **Idempotent Diffing**: Compares canonicalized JSON of active managed rules against desired rules; skips `updateDynamicRules()` completely when identical.
-5. **Managed Rule Isolation**: Tracks Repatho-owned rule IDs in `chrome.storage.local` (`urm_managed_rule_ids`) and never removes unrecognized rules.
+5. **Managed Rule Isolation & Crash-Safe Pre-Registration**: Tracks Repatho-owned rule IDs in `chrome.storage.local` (`urm_managed_rule_ids`), pre-registers incoming IDs before `updateDynamicRules()` so unexpected service worker termination never strands orphan rules, and never removes unrecognized rules.
 
 ## 3. Service Worker Lifecycle (`entrypoints/background.ts`)
 
@@ -58,4 +58,4 @@ Synchronizes DNR rules and updates the extension action badge (`OFF` or active r
 - `chrome.runtime.onStartup`
 - `chrome.storage.onChanged` (when `urm_config` changes in `local`)
 - `chrome.permissions.onAdded` and `chrome.permissions.onRemoved`
-- `chrome.runtime.onMessage` (`SYNC_RULES`, `GET_DIAGNOSTICS`), strictly validating `sender.id === chrome.runtime.id`
+- `chrome.runtime.onMessage` (`SYNC_RULES`, `GET_DIAGNOSTICS`), strictly validating sender identity, origin, URL, and tab context via `isAuthorizedExtensionSender()` (`src/shared/messages.ts`)

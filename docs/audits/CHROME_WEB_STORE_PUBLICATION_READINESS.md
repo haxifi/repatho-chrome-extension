@@ -48,7 +48,7 @@ Without overwriting or duplicating the canonical files inside Git:
 
 ## C. Chrome Web Store Listing Content & Policy Compliance
 
-Reviewed against <https://developer.chrome.com/docs/webstore/program-policies/>, <https://developer.chrome.com/docs/webstore/>, and <https://developer.chrome.com/docs/webstore/user_data/>:
+Reviewed against <https://developer.chrome.com/docs/webstore/program-policies/>, <https://developer.chrome.com/docs/webstore/>, and <https://developer.chrome.com/docs/webstore/program-policies/user-data-faq>:
 
 - **Title**: `Repatho`
 - **Tagline**: `Every URL, your destination.`
@@ -95,9 +95,10 @@ Rule configurations are stored locally via Chrome storage (`chrome.storage.local
 
 ## D. Repository Independence & Clean Packaging
 
-- Private GitHub repository preserved (`haxifi/Repatho` URL omitted from Store listing and public website pages).
+> **2026-12-25 Update**: The repository (`https://github.com/haxifi/repatho-chrome-extension`) is now publicly linked from the Options toolbar, `README.md`, `site/index.html`, and `site/privacy.html`. Formatted 24-bit RGB (no-alpha) Chrome Web Store assets now also reside in `public/google-store/` and are excluded from `.output/chrome-mv3/` and `.output/repatho-1.0.0-chrome.zip` via the `build:publicAssets` hook in [`wxt.config.ts`](../../wxt.config.ts).
+
 - Zero personal filesystem paths, usernames, or unrelated project names across source, website, docs, and manifest.
-- `.output/repatho-1.0.0-chrome.zip` (`wxt zip`) contains only compiled extension bundle files (excludes `site/` and `docs/`).
+- `.output/repatho-1.0.0-chrome.zip` (`wxt zip`) contains only compiled extension bundle files (excludes `public/google-store/`, `site/`, and `docs/`).
 
 ---
 

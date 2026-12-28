@@ -55,10 +55,18 @@ npm run build:zip         # Package release ZIP into .output/repatho-1.0.0-chrom
 
 ## Installation in Chrome
 
+### Option 1: Chrome Web Store
+
+Install Repatho directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/repatho/jlomhgopgmgjlfahacohhpbnppiaoifa).
+
+### Option 2: Load Unpacked (Development Build)
+
 1. Build the extension with `npm run build`.
 2. Open `chrome://extensions` in Google Chrome.
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and select `.output/chrome-mv3`.
+
+> Chrome Web Store marketing images in `public/google-store/` are automatically excluded from `.output/chrome-mv3/` and the release ZIP via `wxt.config.ts`.
 
 ## Documentation
 
@@ -97,4 +105,4 @@ Repatho is licensed under the **PolyForm Noncommercial License 1.0.0** (`PolyFor
 
 ## Support
 
-Repatho is a free, non-commercial personal project with no subscriptions, advertisements, or paid plans. If you find it useful, you may optionally support ongoing development, maintenance, and infrastructure via [PayPal](https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86). Donations are completely voluntary, do not unlock extra features, privileges, or priority support, and any details entered on PayPal are processed directly by PayPal under PayPal's Privacy Statement.
+Repatho is a free, non-commercial personal project with no subscriptions, advertisements, or paid plans. The source repository is available on [GitHub](https://github.com/haxifi/repatho-chrome-extension) (also linked directly from the Options toolbar). If you find Repatho useful, you may optionally support ongoing development, maintenance, and infrastructure via [PayPal](https://www.paypal.com/donate/?hosted_button_id=ZA5GELKLCPQ86). Donations are completely voluntary, do not unlock extra features, privileges, or priority support, and any details entered on PayPal are processed directly by PayPal under PayPal's Privacy Statement.

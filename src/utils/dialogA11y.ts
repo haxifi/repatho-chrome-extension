@@ -18,7 +18,7 @@ function isVisibleFocusable(element: HTMLElement): boolean {
   if (element.hasAttribute('disabled') || element.hasAttribute('hidden')) {
     return false;
   }
-  if (element.getAttribute('aria-hidden') === 'true') {
+  if (element.closest('[hidden], [inert], [aria-hidden="true"]')) {
     return false;
   }
   const style = window.getComputedStyle(element);

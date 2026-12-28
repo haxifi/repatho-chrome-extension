@@ -34,7 +34,7 @@ npm run test:e2e
 ### B. Modify URL Transformation Behavior
 
 1. Origin/prefix matching rules live in [`src/domain/UrlMatcher.ts`](../src/domain/UrlMatcher.ts) (`matchesPathPrefix`, `matchesSiteUrl`).
-2. Simulation transformation logic lives in [`src/domain/UrlTransformer.ts`](../src/domain/UrlTransformer.ts) (`transformSearchParams`, `transformUrl`).
+2. Simulation transformation logic lives in [`src/domain/UrlTransformer.ts`](../src/domain/UrlTransformer.ts) (`transformRawSearch`, `transformSearchParams`, `transformUrl`).
 3. Live browser redirect rule generation lives in [`src/domain/RuleCompiler.ts`](../src/domain/RuleCompiler.ts) (`buildExactOriginRegexFilter`, `RuleCompiler.compileSites`).
 4. **Important**: Any transformation change must be aligned between `UrlTransformer.ts` and `RuleCompiler.ts` and verified against real Chromium in [`tests/e2e/extension.e2e.spec.ts`](../tests/e2e/extension.e2e.spec.ts) plus unit tests in [`tests/unit/UrlTransformer.test.ts`](../tests/unit/UrlTransformer.test.ts) and [`tests/unit/RuleCompiler.test.ts`](../tests/unit/RuleCompiler.test.ts).
 
@@ -48,7 +48,7 @@ npm run test:e2e
 
 1. Define an interface wrapper (e.g., `DeclarativeNetRequestApiLike` in [`src/infrastructure/chrome/DynamicRulesManager.ts`](../src/infrastructure/chrome/DynamicRulesManager.ts) or `ChromePermissionsApiLike` in [`src/application/PermissionService.ts`](../src/application/PermissionService.ts)) so the adapter remains testable in Vitest.
 2. Put concrete Chrome API calls inside `src/infrastructure/` or `entrypoints/background.ts`.
-3. If introducing new background message types, add the union variant in [`src/shared/messages.ts`](../src/shared/messages.ts) and update `isValidBackgroundMessage()` + `sender.id === chrome.runtime.id` checks in [`entrypoints/background.ts`](../entrypoints/background.ts).
+3. If introducing new background message types, add the union variant in [`src/shared/messages.ts`](../src/shared/messages.ts) and update `isValidBackgroundMessage()` alongside `isAuthorizedExtensionSender()` in [`entrypoints/background.ts`](../entrypoints/background.ts).
 
 ### E. Add or Modify Permissions
 
